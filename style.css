@@ -244,3 +244,8 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 .bk .acts{margin-top:8px}.bk .acts .btn{flex:1 1 160px}
 .nag{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;border-radius:14px;background:color-mix(in srgb,var(--hl) 35%,var(--bg));border:1px solid color-mix(in srgb,var(--hl) 70%,var(--line))}
 .nag span{flex:1 1 200px}
+
+/* reader mode button shows the mode you would switch to */
+#rMode .m-pages{display:none}
+#reader:not(.paged) #rMode .m-scroll{display:none}
+#reader:not(.paged) #rMode .m-pages{display:block}

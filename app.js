@@ -36,6 +36,7 @@ const T = {
     modeL: 'Чтение', modePages: 'Страницы', modeScroll: 'Прокрутка', pageOf: 'стр. %s из %s', wordLvl: 'Сложность слова (по частоте в немецком языке)',
     alignL: 'Выравнивание', alignJ: 'По ширине', alignL2: 'По левому краю',
     bkTitle: 'Резервная копия', bkText: 'Сохраняет карточки, прогресс чтения, настройки и (по желанию) книги в один файл на устройство. Если браузер всё сотрёт, восстановите из этого файла.', bkWithBooks: 'Вместе с книгами', bkMake: 'Сохранить копию', bkLoad: 'Восстановить из файла', bkReady: 'Файл готов: %s МБ', bkSaveFile: 'Сохранить файл', bkPreparing: 'Готовлю копию…', bkLast: 'Последняя копия: %s', bkNever: 'Копий ещё не было.', bkSaved: 'Копия сохранена', bkBad: 'Это не файл копии Lesezeichen.', bkAsk: 'Восстановить из копии от %s? Карточек: %s, книг: %s. Существующие данные объединятся с копией.', bkRestore: 'Восстановить', bkDone: 'Восстановлено: %s карточек, %s книг', bkNag: 'Вы давно не сохраняли резервную копию.', bkGo: 'Сохранить', bkFail: 'Не получилось сохранить файл.',
+    toScroll: 'Листать прокруткой', toPages: 'Листать страницами', nowScroll: 'Режим: прокрутка вниз', nowPages: 'Режим: страницы',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -82,6 +83,7 @@ const T = {
     modeL: 'Reading', modePages: 'Pages', modeScroll: 'Scroll', pageOf: 'p. %s of %s', wordLvl: 'Word difficulty (by how common it is in German)',
     alignL: 'Alignment', alignJ: 'Justified', alignL2: 'Left',
     bkTitle: 'Backup', bkText: 'Saves your cards, reading progress, settings and (optionally) books into one file on your device. If the browser wipes everything, restore from that file.', bkWithBooks: 'Include books', bkMake: 'Save a backup', bkLoad: 'Restore from file', bkReady: 'File ready: %s MB', bkSaveFile: 'Save file', bkPreparing: 'Preparing the backup…', bkLast: 'Last backup: %s', bkNever: 'No backup yet.', bkSaved: 'Backup saved', bkBad: 'This is not a Lesezeichen backup file.', bkAsk: 'Restore the backup from %s? Cards: %s, books: %s. Your current data will be merged with it.', bkRestore: 'Restore', bkDone: 'Restored: %s cards, %s books', bkNag: 'You have not saved a backup for a while.', bkGo: 'Back up', bkFail: 'Could not save the file.',
+    toScroll: 'Switch to scrolling', toPages: 'Switch to pages', nowScroll: 'Mode: scrolling', nowPages: 'Mode: pages',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -128,6 +130,7 @@ const T = {
     modeL: 'Читання', modePages: 'Сторінки', modeScroll: 'Прокручування', pageOf: 'с. %s з %s', wordLvl: 'Складність слова (за частотою в німецькій мові)',
     alignL: 'Вирівнювання', alignJ: 'По ширині', alignL2: 'По лівому краю',
     bkTitle: 'Резервна копія', bkText: 'Зберігає картки, прогрес читання, налаштування і (за бажанням) книжки в один файл на пристрій. Якщо браузер усе зітре, відновіть із цього файлу.', bkWithBooks: 'Разом із книжками', bkMake: 'Зберегти копію', bkLoad: 'Відновити з файлу', bkReady: 'Файл готовий: %s МБ', bkSaveFile: 'Зберегти файл', bkPreparing: 'Готую копію…', bkLast: 'Остання копія: %s', bkNever: 'Копій ще не було.', bkSaved: 'Копію збережено', bkBad: 'Це не файл копії Lesezeichen.', bkAsk: 'Відновити з копії від %s? Карток: %s, книжок: %s. Наявні дані об’єднаються з копією.', bkRestore: 'Відновити', bkDone: 'Відновлено: %s карток, %s книжок', bkNag: 'Ви давно не зберігали резервну копію.', bkGo: 'Зберегти', bkFail: 'Не вдалося зберегти файл.',
+    toScroll: 'Гортати прокручуванням', toPages: 'Гортати сторінками', nowScroll: 'Режим: прокручування вниз', nowPages: 'Режим: сторінки',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -777,7 +780,9 @@ const clip = $('#clip');
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 function setMode() {
   P.on = !!S.pages;
+  $('#rMode').title = $('#rMode').ariaLabel = t(P.on ? 'toScroll' : 'toPages');
   $('#reader').classList.toggle('paged', P.on);
+  if (!P.on) { page.style.transform = ''; page.style.transition = ''; }
   if (R.book && !$('#reader').hidden) loadChunk(R.c, R.p);
 }
 function layoutPages() {
@@ -919,6 +924,7 @@ page.addEventListener('click', e => {
     if (x < .3) goPage(P.i - 1); else if (x > .7) goPage(P.i + 1);
   }
 });
+$('#rMode').onclick = () => { S.pages = !S.pages; saveSettings(); setMode(); toast(t(S.pages ? 'nowPages' : 'nowScroll')); };
 $('#pgPrev').onclick = () => goPage(P.i - 1);
 $('#pgNext').onclick = () => goPage(P.i + 1);
 const SENT_RE = /[^.!?…]+(?:[.!?…]+["»«“”'’)]*|$)\s*/g;
