@@ -33,8 +33,13 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const T = {
   ru: {
     all: 'Все', weak: 'Плохо', medium: 'Средне', strong: 'Хорошо', lvlTitle: 'Примерный уровень книги (оценка ИИ, с запасом)',
-    modeL: 'Чтение', modePages: 'Страницы', modeScroll: 'Прокрутка', pageOf: 'стр. %s из %s', wordLvl: 'Сложность слова (по частоте в немецком языке)',
+    modeL: 'Чтение', pageOf: 'стр. %s из %s', wordLvl: 'Сложность слова (по частоте в немецком языке)',
     alignL: 'Выравнивание', alignJ: 'По ширине', alignL2: 'По левому краю',
+    bkTitle: 'Резервная копия', bkText: 'Сохраняет карточки, прогресс чтения, настройки и (по желанию) книги в один файл на устройство. Если браузер всё сотрёт, восстановите из этого файла.', bkWithBooks: 'Вместе с книгами', bkMake: 'Сохранить копию', bkLoad: 'Восстановить из файла', bkReady: 'Файл готов: %s МБ', bkSaveFile: 'Сохранить файл', bkPreparing: 'Готовлю копию…', bkLast: 'Последняя копия: %s', bkNever: 'Копий ещё не было.', bkSaved: 'Копия сохранена', bkBad: 'Это не файл копии Lesezeichen.', bkAsk: 'Восстановить из копии от %s? Карточек: %s, книг: %s. Существующие данные объединятся с копией.', bkRestore: 'Восстановить', bkDone: 'Восстановлено: %s карточек, %s книг', bkNag: 'Вы давно не сохраняли резервную копию.', bkGo: 'Сохранить', bkFail: 'Не получилось сохранить файл.',
+    toScroll: 'Листать прокруткой', toPages: 'Листать страницами', nowScroll: 'Режим: прокрутка вниз', nowPages: 'Режим: страницы',
+    modeAuto: 'Авто', modePages: 'Только страницы', modeScroll: 'Только прокрутка',
+    autoLenL: 'Длина страницы в «Авто» (экранов)',
+    sh_reading: 'Читаю', sh_want: 'Буду читать', sh_done: 'Прочитано', shManage: 'Полки', shNewPh: 'Новая полка', shAdd: 'Добавить', shMove: 'Переложить на полку', shNone: 'Без полки', bookMenu: 'Книга', shEmpty: 'На этой полке пока пусто.', anki: 'Экспорт для Anki', ankiNone: 'Нет карточек для экспорта.', ankiDone: 'Выгружено карточек: %s. В Anki: Файл → Импорт.',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -78,8 +83,13 @@ const T = {
   },
   en: {
     all: 'All', weak: 'Weak', medium: 'Medium', strong: 'Known', lvlTitle: 'Estimated book level (AI estimate, on the strict side)',
-    modeL: 'Reading', modePages: 'Pages', modeScroll: 'Scroll', pageOf: 'p. %s of %s', wordLvl: 'Word difficulty (by how common it is in German)',
+    modeL: 'Reading', pageOf: 'p. %s of %s', wordLvl: 'Word difficulty (by how common it is in German)',
     alignL: 'Alignment', alignJ: 'Justified', alignL2: 'Left',
+    bkTitle: 'Backup', bkText: 'Saves your cards, reading progress, settings and (optionally) books into one file on your device. If the browser wipes everything, restore from that file.', bkWithBooks: 'Include books', bkMake: 'Save a backup', bkLoad: 'Restore from file', bkReady: 'File ready: %s MB', bkSaveFile: 'Save file', bkPreparing: 'Preparing the backup…', bkLast: 'Last backup: %s', bkNever: 'No backup yet.', bkSaved: 'Backup saved', bkBad: 'This is not a Lesezeichen backup file.', bkAsk: 'Restore the backup from %s? Cards: %s, books: %s. Your current data will be merged with it.', bkRestore: 'Restore', bkDone: 'Restored: %s cards, %s books', bkNag: 'You have not saved a backup for a while.', bkGo: 'Back up', bkFail: 'Could not save the file.',
+    toScroll: 'Switch to scrolling', toPages: 'Switch to pages', nowScroll: 'Mode: scrolling', nowPages: 'Mode: pages',
+    modeAuto: 'Auto', modePages: 'Pages only', modeScroll: 'Scroll only',
+    autoLenL: 'Page length in Auto (screens)',
+    sh_reading: 'Reading', sh_want: 'Want to read', sh_done: 'Finished', shManage: 'Shelves', shNewPh: 'New shelf', shAdd: 'Add', shMove: 'Move to shelf', shNone: 'No shelf', bookMenu: 'Book', shEmpty: 'This shelf is empty.', anki: 'Export for Anki', ankiNone: 'No cards to export.', ankiDone: 'Exported %s cards. In Anki: File → Import.',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -123,8 +133,13 @@ const T = {
   },
   uk: {
     all: 'Усі', weak: 'Погано', medium: 'Середньо', strong: 'Добре', lvlTitle: 'Орієнтовний рівень книжки (оцінка ШІ, із запасом)',
-    modeL: 'Читання', modePages: 'Сторінки', modeScroll: 'Прокручування', pageOf: 'с. %s з %s', wordLvl: 'Складність слова (за частотою в німецькій мові)',
+    modeL: 'Читання', pageOf: 'с. %s з %s', wordLvl: 'Складність слова (за частотою в німецькій мові)',
     alignL: 'Вирівнювання', alignJ: 'По ширині', alignL2: 'По лівому краю',
+    bkTitle: 'Резервна копія', bkText: 'Зберігає картки, прогрес читання, налаштування і (за бажанням) книжки в один файл на пристрій. Якщо браузер усе зітре, відновіть із цього файлу.', bkWithBooks: 'Разом із книжками', bkMake: 'Зберегти копію', bkLoad: 'Відновити з файлу', bkReady: 'Файл готовий: %s МБ', bkSaveFile: 'Зберегти файл', bkPreparing: 'Готую копію…', bkLast: 'Остання копія: %s', bkNever: 'Копій ще не було.', bkSaved: 'Копію збережено', bkBad: 'Це не файл копії Lesezeichen.', bkAsk: 'Відновити з копії від %s? Карток: %s, книжок: %s. Наявні дані об’єднаються з копією.', bkRestore: 'Відновити', bkDone: 'Відновлено: %s карток, %s книжок', bkNag: 'Ви давно не зберігали резервну копію.', bkGo: 'Зберегти', bkFail: 'Не вдалося зберегти файл.',
+    toScroll: 'Гортати прокручуванням', toPages: 'Гортати сторінками', nowScroll: 'Режим: прокручування вниз', nowPages: 'Режим: сторінки',
+    modeAuto: 'Авто', modePages: 'Лише сторінки', modeScroll: 'Лише прокручування',
+    autoLenL: 'Довжина сторінки в «Авто» (екранів)',
+    sh_reading: 'Читаю', sh_want: 'Буду читати', sh_done: 'Прочитано', shManage: 'Полиці', shNewPh: 'Нова полиця', shAdd: 'Додати', shMove: 'Перекласти на полицю', shNone: 'Без полиці', bookMenu: 'Книжка', shEmpty: 'На цій полиці поки порожньо.', anki: 'Експорт для Anki', ankiNone: 'Немає карток для експорту.', ankiDone: 'Вивантажено карток: %s. В Anki: Файл → Імпорт.',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -167,7 +182,8 @@ const T = {
     pos: { n: 'ім.', v: 'дієслово', adj: 'прикм.', adv: 'присл.', prep: 'прийм.', pron: 'займ.', conj: 'спол.', num: 'числ.', int: 'вигук', art: 'артикль', ptcl: 'частка' }
   }
 };
-let S = { lang: 'en', size: 20, font: 'serif', lh: 1.7, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, rf: 'literata', just: true };
+const DEF_SHELVES0 = [{ id: 'reading', name: '' }, { id: 'want', name: '' }, { id: 'done', name: '' }];
+let S = { lang: 'en', size: 15, font: 'serif', lh: 1.35, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, mode: 'auto', autoLen: 3, shelves: DEF_SHELVES0, rf: 'literata', just: true, dense: 0 };
 const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
 const LNAME = () => ({ en: 'English', ru: 'Russian', uk: 'Ukrainian' })[S.lang] || 'English';
 
@@ -347,7 +363,8 @@ const posName = p => (T[S.lang].pos || {})[p] || p || '';
 
 /* ============ AI (Claude inside the page, only on request) ============ */
 let AI;
-let CLAUDE_AI;
+let CLAUDE_AI, DL = null;
+if (window.claude?.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 async function claudeAI() { if (CLAUDE_AI === undefined) CLAUDE_AI = window.claude?.use ? await claude.use('sample') : null; return CLAUDE_AI; }
 const gKey = () => (lsGet('lz-gkey') || '').trim();
 async function gemini(prompt) {
@@ -521,7 +538,7 @@ function applySettings() {
 }
 let setT;
 function saveSettings() { applySettings(); clearTimeout(setT); setT = setTimeout(() => { lsSet('lz-set', JSON.stringify(S)); Store.put('kv', 'settings', { v: 2, ...S }).catch(saveFail); }, 800); }
-function setFont(d) { S.size = Math.max(14, Math.min(32, S.size + d)); saveSettings(); relayout(); }
+function setFont(d) { S.size = Math.max(12, Math.min(32, S.size + d)); saveSettings(); relayout(); }
 function relayout() { if (P.on && R.book && !$('#reader').hidden) requestAnimationFrame(() => { const p = R.p; layoutPages(); goPage(pageOfPara(p), false); }); }
 $$('#segLang button').forEach(b => b.onclick = () => { S.lang = b.dataset.v; saveSettings(); loadDict(); renderLib(); renderCards(); });
 $('#fontBox').replaceWith(Object.assign(fontPicker(), { id: 'fontBox' }));
@@ -545,7 +562,8 @@ function show(v) {
   if (dir && !reduced()) play($('#v-' + v), 'enter');
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'cards') renderCards();
-  if (v === 'set') { renderUsage(); renderVoices(); }
+  if (v === 'set') { renderUsage(); renderVoices(); renderBackup(); }
+  if (v === 'cards') renderBackup();
   scrollTo(0, 0);
 }
 $$('#nav button').forEach(b => b.onclick = () => { b.blur(); show(b.dataset.v); });
@@ -589,11 +607,56 @@ async function rateBooks() {
     }
   } finally { rating = false; }
 }
+/* ============ shelves ============ */
+const DEF_SHELVES = [{ id: 'reading', name: '' }, { id: 'want', name: '' }, { id: 'done', name: '' }];
+let curShelf = 'all';
+const shelves = () => Array.isArray(S.shelves) ? S.shelves : DEF_SHELVES;
+const shelfName = sh => sh.name || t('sh_' + sh.id) || sh.id;
+function setShelves(list) { S.shelves = list; saveSettings(); }
+async function moveBook(b, id) { b.shelf = id; await IDB.put('books', b.id, clone(b)).catch(() => {}); renderLib(); }
+function renderShelfBar() {
+  const list = shelves(), count = id => books.filter(b => b.shelf === id).length;
+  if (curShelf !== 'all' && !list.some(x => x.id === curShelf)) curShelf = 'all';
+  const chip = (id, label, n) => h('button', { class: 'chip' + (curShelf === id ? ' on' : ''), type: 'button', onclick: () => { curShelf = id; renderLib(); } }, [label, h('span', { class: 'cnt', text: n })]);
+  $('#shelfBar').replaceChildren(chip('all', t('all'), books.length), ...list.map(sh => chip(sh.id, shelfName(sh), count(sh.id))),
+    h('button', { class: 'chip', type: 'button', title: t('shManage'), 'aria-label': t('shManage'), onclick: manageShelves, text: '✎' }));
+}
+function manageShelves() {
+  const list = clone(shelves());
+  const rows = h('div', { class: 'shlist' });
+  const draw = () => rows.replaceChildren(...list.map((sh, i) => {
+    const inp = h('input', { class: 'in', value: shelfName(sh), maxlength: '40' });
+    inp.addEventListener('change', () => { const v = inp.value.trim(); if (v) { list[i] = { ...sh, name: v }; setShelves(clone(list)); renderLib(); } });
+    return h('div', { class: 'shrow' }, [inp, h('button', { class: 'more', type: 'button', text: '×', title: t('del'), 'aria-label': t('del'), onclick: async () => {
+      list.splice(i, 1); setShelves(clone(list));
+      for (const b of books.filter(x => x.shelf === sh.id)) { b.shelf = ''; await IDB.put('books', b.id, clone(b)).catch(() => {}); }
+      draw(); renderLib(); } })]);
+  }));
+  draw();
+  const newIn = h('input', { class: 'in', placeholder: t('shNewPh'), maxlength: '40' });
+  const addB = h('button', { class: 'btn', type: 'button', text: t('shAdd'), onclick: () => {
+    const v = newIn.value.trim(); if (!v) return;
+    list.push({ id: 's' + uid(), name: v }); newIn.value = ''; setShelves(clone(list)); draw(); renderLib(); } });
+  newIn.addEventListener('keydown', e => { if (e.key === 'Enter') addB.click(); });
+  openSheet([h('h3', { class: 'trl', text: t('shManage') }), rows, h('div', { class: 'addw' }, [newIn, addB])], true);
+}
+function bookMenu(b) {
+  openSheet([
+    h('h3', { class: 'trl', text: b.title }),
+    h('span', { class: 'lbl', text: t('shMove') }),
+    h('div', { class: 'opts' }, [...shelves().map(sh => h('button', { class: 'opt' + (b.shelf === sh.id ? ' on' : ''), type: 'button', text: shelfName(sh), onclick: () => { moveBook(b, sh.id); closeSheet(); } })),
+      h('button', { class: 'opt' + (!b.shelf ? ' on' : ''), type: 'button', text: t('shNone'), onclick: () => { moveBook(b, ''); closeSheet(); } })]),
+    h('div', { class: 'acts' }, h('button', { class: 'btn g0', type: 'button', text: t('del'), onclick: () => confirmSheet(t('delBook', b.title), t('del'), () => deleteBook(b)) }))
+  ], true);
+}
 function renderLib() {
   $('#loadingLib').hidden = true;
   const box = $('#books'); box.replaceChildren();
   $('#empty').hidden = books.length > 0;
-  [...books].sort((a, b) => (b.opened || b.added) - (a.opened || a.added)).forEach(b => {
+  $('#shelfBar').hidden = !books.length; renderShelfBar();
+  const shown = books.filter(b => curShelf === 'all' || b.shelf === curShelf);
+  $('#shelfEmpty').hidden = !books.length || shown.length > 0;
+  shown.sort((a, b) => (b.opened || b.added) - (a.opened || a.added)).forEach(b => {
     const [bg, fg] = PAL[hash(b.title + b.id) % PAL.length];
     const pct = Math.round(b.pct || 0);
     box.append(h('article', { class: 'book' }, [
@@ -602,7 +665,7 @@ function renderLib() {
         b.cefr ? h('span', { class: 'cefr', title: t('lvlTitle'), text: b.cefr }) : null]),
       h('div', { class: 'binfo' }, [
         h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })), h('span', { class: 'pct', text: pct + '%' }),
-        h('button', { class: 'more', 'aria-label': t('del'), title: t('del'), text: '×', onclick: () => confirmSheet(t('delBook', b.title), t('del'), () => deleteBook(b)) })])
+        h('button', { class: 'more', type: 'button', 'aria-label': t('bookMenu'), title: t('bookMenu'), text: '⋯', onclick: () => bookMenu(b) })])
     ]));
   });
 }
@@ -708,6 +771,7 @@ async function saveBook(book) {
   const id = uid();
   const meta = { id, title: book.title.slice(0, 200), author: book.author.slice(0, 120), n: chunks.length, toc: toc.slice(0, 600), words, pos: { c: 0, p: 0 }, pct: 0, added: Date.now(), opened: 0 };
   if (/^(A1|A2|B1|B2|C1|C2)$/.test(book.cefr || '')) meta.cefr = book.cefr;
+  if (shelves().some(x => x.id === 'want')) meta.shelf = 'want';
   try {
     for (let i = 0; i < chunks.length; i++) await IDB.put('chunks', id + '_' + i, { t: chunks[i] });
     await IDB.put('books', id, meta);
@@ -725,6 +789,7 @@ page.lang = 'de';
 async function openBook(id) {
   const b = books.find(x => x.id === id); if (!b) return;
   R.book = b; $('#rTitle').textContent = b.title;
+  if ((!b.shelf || b.shelf === 'want') && shelves().some(x => x.id === 'reading')) b.shelf = 'reading';
   reveal($('#reader'), 'enter'); document.body.style.overflow = 'hidden';
   try { const p = await Store.get('prog', bookKey(b)); if (p?.pos && (p.at || 0) > (b.at || 0)) Object.assign(b, { pos: p.pos, pct: p.pct, at: p.at }); } catch {}
   await ensureLens(b);
@@ -767,17 +832,24 @@ async function loadChunk(c, p = 0) {
 }
 
 /* ============ page mode: the chapter is laid out in CSS columns, one column per page ============ */
-const P = { on: false, i: 0, n: 1, w: 0, starts: [], drag: null, lastWheel: 0 };
+const MODE_KEY = { auto: 'modeAuto', pages: 'modePages', scroll: 'modeScroll' };
+const P = { on: false, hy: false, i: 0, n: 1, w: 0, starts: [], drag: null, lastWheel: 0 };
 const clip = $('#clip');
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 function setMode() {
-  P.on = !!S.pages;
+  if (!['auto', 'pages', 'scroll'].includes(S.mode)) S.mode = S.pages === false ? 'scroll' : 'auto';
+  P.on = S.mode !== 'scroll'; P.hy = S.mode === 'auto';
+  $('#rMode').title = $('#rMode').ariaLabel = t('modeL') + ': ' + t(MODE_KEY[S.mode]);
+  $('#rMode').dataset.mode = S.mode;
   $('#reader').classList.toggle('paged', P.on);
+  $('#reader').classList.toggle('hybrid', P.hy);
+  clip.scrollTop = 0;
+  if (!P.on) { page.style.transform = ''; page.style.transition = ''; }
   if (R.book && !$('#reader').hidden) loadChunk(R.c, R.p);
 }
 function layoutPages() {
-  const W = clip.clientWidth, H = scroller.clientHeight - 40;
-  const G = Math.round(Math.max(18, Math.min(44, W * .06)));
+  const W = clip.clientWidth, H = Math.round((scroller.clientHeight - 34) * (P.hy ? (+S.autoLen || 3) : 1));   // auto mode: a page is a bit taller than the screen
+  const G = Math.round(Math.max(14, Math.min(36, W * .04)));
   page.style.setProperty('--pw', (W - 2 * G) + 'px'); page.style.setProperty('--gap', (2 * G) + 'px');
   page.style.setProperty('--ph', H + 'px'); page.style.setProperty('--g', G + 'px');
   P.w = W;
@@ -793,12 +865,13 @@ function layoutPages() {
 }
 function pageOfPara(i) { return P.starts[Math.max(0, i)] || 0; }
 function paraOfPage(pg) { let lo = 0, hi = P.starts.length - 1, r = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (P.starts[m] <= pg) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
-function goPage(i, animate = true) {
-  if (i < 0) { if (R.c > 0) loadChunk(R.c - 1, 'last'); else goPage(0); return; }
+function goPage(i, animate = true, toBottom = false) {
+  if (i < 0) { if (R.c > 0) { P.toBottom = toBottom; loadChunk(R.c - 1, 'last'); } else goPage(0); return; }
   if (i >= P.n) { if (R.c < R.book.n - 1) loadChunk(R.c + 1, 0); else goPage(P.n - 1); return; }
   P.i = i;
   page.style.transition = animate && !reduced() ? 'transform .42s cubic-bezier(.22,.8,.25,1)' : 'none';
   page.style.transform = `translateX(${-i * P.w}px)`;
+  if (P.hy) { const tb = toBottom || P.toBottom; P.toBottom = false; clip.scrollTop = tb ? clip.scrollHeight : 0; }
   R.p = paraOfPage(i);
   pageInfo();
   clearTimeout(R.saveT); R.saveT = setTimeout(savePos, 1500);
@@ -844,6 +917,15 @@ const endDrag = () => {
 clip.addEventListener('pointerup', endDrag); clip.addEventListener('pointercancel', endDrag);
 clip.addEventListener('wheel', e => {
   if (!P.on) return;
+  if (P.hy && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+    const atBottom = clip.scrollTop + clip.clientHeight >= clip.scrollHeight - 2, atTop = clip.scrollTop <= 1;
+    if (!((e.deltaY > 0 && atBottom) || (e.deltaY < 0 && atTop))) { P.edge = 0; return; }
+    e.preventDefault();
+    const now = Date.now(); if (now - P.lastWheel < 500) return;
+    P.lastWheel = now;
+    if (++P.edge < 2) return;          // a second push at the edge turns the page
+    P.edge = 0; goPage(P.i + (e.deltaY > 0 ? 1 : -1), true, e.deltaY < 0); return;
+  }
   e.preventDefault();
   const now = Date.now(); if (now - P.lastWheel < 450) return;
   const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -852,9 +934,21 @@ clip.addEventListener('wheel', e => {
 }, { passive: false });
 document.addEventListener('keydown', e => {
   if (!P.on || $('#reader').hidden || !$('#sheet').hidden || /input|textarea|select/i.test(e.target.tagName)) return;
+  if (P.hy && ['ArrowDown', 'ArrowUp'].includes(e.key)) return;
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); goPage(P.i + 1); }
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); goPage(P.i - 1); }
 });
+clip.addEventListener('touchstart', e => {
+  if (!P.hy || e.touches.length !== 1) { P.pull = null; return; }
+  P.pull = { y: e.touches[0].clientY, x: e.touches[0].clientX, bottom: clip.scrollTop + clip.clientHeight >= clip.scrollHeight - 2, top: clip.scrollTop <= 1 };
+}, { passive: true });
+clip.addEventListener('touchend', e => {
+  const pl = P.pull; P.pull = null; if (!pl || P.drag?.moving) return;
+  const t0 = e.changedTouches[0], dy = t0.clientY - pl.y, dx = t0.clientX - pl.x;
+  if (Math.abs(dx) > Math.abs(dy)) return;
+  if (pl.bottom && dy < -70) goPage(P.i + 1);
+  else if (pl.top && dy > 70) goPage(P.i - 1, true, true);
+}, { passive: true });
 let resizeT;
 addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (P.on && R.book && !$('#reader').hidden) { const p = R.p; layoutPages(); goPage(pageOfPara(p), false); } }, 150); });
 function trackPos() {
@@ -896,7 +990,8 @@ $('#rAa').onclick = () => {
       h('button', { text: 'A+', onclick: () => { setFont(1); out.textContent = S.size; } })])]),
     h('div', { class: 'row col' }, [h('span', { text: t('fontL') }), fontPicker()]),
     h('div', { class: 'row' }, [h('span', { text: t('alignL') }), segOf([[true, t('alignJ')], [false, t('alignL2')]], () => !!S.just, v => { S.just = v; relayout(); })]),
-    h('div', { class: 'row' }, [h('span', { text: t('modeL') }), segOf([[true, t('modePages')], [false, t('modeScroll')]], () => !!S.pages, v => { S.pages = v; setTimeout(setMode, 0); })]),
+    h('div', { class: 'row col' }, [h('span', { text: t('modeL') }), segOf([['auto', t('modeAuto')], ['pages', t('modePages')], ['scroll', t('modeScroll')]], () => S.mode, v => { S.mode = v; setTimeout(setMode, 0); })]),
+    h('div', { class: 'row' }, [h('span', { text: t('autoLenL') }), segOf([[2, '2×'], [3, '3×'], [5, '5×']], () => +S.autoLen || 3, v => { S.autoLen = v; if (P.hy) setTimeout(setMode, 0); })]),
     h('div', { class: 'row' }, [h('span', { text: t('hlL') }), segOf([[true, t('on')], [false, t('off')]], () => S.hl, v => S.hl = v)])
   ], true);
 };
@@ -914,6 +1009,7 @@ page.addEventListener('click', e => {
     if (x < .3) goPage(P.i - 1); else if (x > .7) goPage(P.i + 1);
   }
 });
+$('#rMode').onclick = () => { S.mode = { auto: 'pages', pages: 'scroll', scroll: 'auto' }[S.mode] || 'auto'; saveSettings(); setMode(); toast(t('modeL') + ': ' + t(MODE_KEY[S.mode])); };
 $('#pgPrev').onclick = () => goPage(P.i - 1);
 $('#pgNext').onclick = () => goPage(P.i + 1);
 const SENT_RE = /[^.!?…]+(?:[.!?…]+["»«“”'’)]*|$)\s*/g;
@@ -931,7 +1027,8 @@ function openWord(w) {
   requestAnimationFrame(() => {
     const sh = $('#sheet').getBoundingClientRect(), r = w.getBoundingClientRect();
     if (r.bottom <= sh.top - 12) return;
-    if (P.on) clip.style.transform = `translateY(${-Math.min(r.top - 70, r.bottom - sh.top + 40)}px)`;
+    if (P.hy) clip.scrollBy({ top: r.bottom - sh.top + 60, behavior: 'smooth' });
+    else if (P.on) clip.style.transform = `translateY(${-Math.min(r.top - 70, r.bottom - sh.top + 40)}px)`;
     else scroller.scrollBy({ top: r.bottom - sh.top + 60, behavior: 'smooth' });
   });
 }
@@ -1093,7 +1190,7 @@ function cardSheet(info = {}) {
     saveB.disabled = true;
     const dup = old || cards.find(c => c.word.toLowerCase() === word.toLowerCase());
     const card = dup ? { ...dup } : { id: uid(), created: Date.now(), due: Date.now(), ivl: 0, ease: 2.5, reps: 0, seen: [] };
-    Object.assign(card, { word, tr, pos, gram, ex: choice?.de || '', exTr: choice?.tr || '', src: card.src || info.src || '' });
+    Object.assign(card, { word, tr, pos, gram, ex: choice?.de || '', exTr: choice?.tr || '', src: card.src || info.src || '', upd: Date.now() });
     const sf = (info.surface || '').toLowerCase();
     card.seen = card.seen || [];
     if (sf && !card.seen.includes(sf)) card.seen.push(sf);
@@ -1155,6 +1252,29 @@ function renderCards() {
 }
 $('#cSearch').addEventListener('input', renderCards);
 $('#newCard').addEventListener('click', () => cardSheet({}));
+/* Anki: tab-separated text with Anki's file headers; front = word + example, back = translation */
+function visibleCards() {
+  const q = $('#cSearch').value.trim().toLowerCase();
+  return cards.filter(c => (!q || c.word.toLowerCase().includes(q) || (c.tr || '').toLowerCase().includes(q)) && (!lvlFilter || lvlCard(c) === lvlFilter))
+    .sort((a, b) => lvlCard(a) - lvlCard(b) || (a.due || 0) - (b.due || 0));
+}
+const escH = x => String(x || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const cell = x => x.replace(/[\t\r\n]+/g, ' ');
+$('#ankiBtn').addEventListener('click', async () => {
+  const list = visibleCards(); if (!list.length) { toast(t('ankiNone')); return; }
+  const lvlTag = ['', 'weak', 'medium', 'known'];
+  const rows = list.map(c => {
+    const ex = c.ex ? escH(c.ex).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') : '';
+    const front = `<b>${escH(c.word)}</b>` + (ex ? `<br><br><i>${ex}</i>` : '');
+    const back = escH(c.tr) + (c.gram ? `<br><small>${escH(c.gram)}</small>` : '') + (c.exTr ? `<br><br><i>${escH(c.exTr)}</i>` : '');
+    const tags = ['lesezeichen', lvlTag[lvlCard(c)], c.src ? 'book::' + c.src.replace(/[^\p{L}\p{N}]+/gu, '_').slice(0, 40) : ''].filter(Boolean).join(' ');
+    return [cell(front), cell(back), tags].join('\t');
+  });
+  const text = ['#separator:tab', '#html:true', '#notetype:Basic', '#deck:Lesezeichen', '#tags column:3', ...rows].join('\n') + '\n';
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const f = new File([text], `lesezeichen-anki-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.txt`, { type: 'text/plain' });
+  if (await giveFile(f)) toast(t('ankiDone', list.length));
+});
 
 const RV = { q: [], done: 0, flipped: false };
 $('#startRev').onclick = () => {
@@ -1200,6 +1320,7 @@ async function grade(g) {
     if (g === 3) c.ease += .15;
     c.reps++; c.due = now + c.ivl * DAY - 36e5; RV.done++;
   }
+  c.upd = now;
   const cur = $('#revBody .card3d');
   if (cur && !reduced()) { $$('#revBody .grades button').forEach(b => b.disabled = true); cur.classList.add(g === 0 ? 'outR' : 'outL'); setTimeout(showCard, 200); }
   else showCard();
@@ -1211,18 +1332,121 @@ document.addEventListener('keydown', e => {
   else if (RV.flipped && { '1': 0, '2': 2, '3': 3 }[e.key] !== undefined) grade({ '1': 0, '2': 2, '3': 3 }[e.key]);
 });
 
+/* ============ backup: one JSON file on the device ============ */
+const BK = { file: null };
+const fmtDate = ms => new Date(ms).toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { day: 'numeric', month: 'long', year: 'numeric' });
+function renderBackup() {
+  const last = +(lsGet('lz-lastbk') || 0);
+  $('#bkLast').textContent = last ? t('bkLast', fmtDate(last)) : t('bkNever');
+  $('#bkNag').hidden = !(cards.length >= 5 && Date.now() - last > 7 * DAY);
+}
+async function buildBackup() {
+  const withBooks = $('#bkBooks').checked;
+  const data = { app: 'lesezeichen', v: 1, at: Date.now(), settings: { ...S }, cards: clone(cards),
+    prog: books.map(b => ({ key: bookKey(b), pos: b.pos, pct: b.pct, at: b.at || 0 })), books: [] };
+  if (withBooks) for (const b of books) {
+    const chunks = [];
+    for (let i = 0; i < b.n; i++) { const d = await IDB.get('chunks', b.id + '_' + i).catch(() => null); chunks.push(d?.t || ''); }
+    data.books.push({ meta: clone(b), chunks });
+  }
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const name = `lesezeichen-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  return new File([JSON.stringify(data)], name, { type: 'application/json' });
+}
+function backupSaved() { lsSet('lz-lastbk', String(Date.now())); BK.file = null; $('#bkMake').textContent = t('bkMake'); renderBackup(); toast(t('bkSaved')); }
+$('#bkMake').addEventListener('click', async () => {
+  const btn = $('#bkMake');
+  if (!BK.file) {                       // step 1: build the file (reading books takes a moment)
+    btn.disabled = true; btn.textContent = t('bkPreparing');
+    try { BK.file = await buildBackup(); } catch (e) { console.warn(e); btn.disabled = false; btn.textContent = t('bkMake'); toast(t('bkFail')); return; }
+    btn.disabled = false; btn.textContent = t('bkSaveFile') + ' · ' + (BK.file.size / 1048576).toFixed(1) + ' MB';
+    toast(t('bkReady', (BK.file.size / 1048576).toFixed(1)));
+    return;
+  }
+  if (await giveFile(BK.file)) backupSaved();   // step 2: hand it over, straight from this tap
+});
+/* save a file on the device: Claude's download, the iPhone share sheet, or a normal browser download */
+async function giveFile(f) {
+  if (DL) {
+    try { await DL.save({ filename: f.name, data: f }); return true; }
+    catch (e) { if (e?.code !== 'declined') toast(t('bkFail')); return false; }
+  }
+  try {
+    if (isIOS && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return true; }
+  } catch (e) { if (e?.name === 'AbortError') return false; }
+  const url = URL.createObjectURL(f), a = h('a', { href: url, download: f.name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return true;
+}
+$('#bkBooks').addEventListener('change', () => { BK.file = null; $('#bkMake').textContent = t('bkMake'); });
+$('#bkGo').addEventListener('click', () => { show('set'); setTimeout(() => $('#backup').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); });
+$('#bkFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch { toast(t('bkBad')); return; }
+  if (data?.app !== 'lesezeichen' || !Array.isArray(data.cards)) { toast(t('bkBad')); return; }
+  const nb = Array.isArray(data.books) ? data.books.length : 0;
+  confirmSheet(t('bkAsk', fmtDate(+data.at || Date.now()), data.cards.length, nb), t('bkRestore'), () => restoreBackup(data));
+});
+const isStr = x => typeof x === 'string';
+async function restoreBackup(data) {
+  let nc = 0, nbk = 0;
+  /* settings: only known keys with the right type */
+  if (data.settings && typeof data.settings === 'object')
+    for (const k of Object.keys(S)) if (data.settings[k] != null && typeof data.settings[k] === typeof S[k]) S[k] = data.settings[k];
+  if (!Array.isArray(S.shelves) || !S.shelves.every(x => x && isStr(x.id) && isStr(x.name ?? ''))) S.shelves = clone(DEF_SHELVES);
+  else S.shelves = S.shelves.slice(0, 30).map(x => ({ id: x.id.slice(0, 40), name: String(x.name || '').slice(0, 40) }));
+  saveSettings();
+  /* cards: merge by id, newer wins */
+  for (const c of data.cards) {
+    if (!c || !isStr(c.id) || !isStr(c.word) || !isStr(c.tr)) continue;
+    const card = { id: c.id.slice(0, 40), word: c.word.slice(0, 120), tr: c.tr.slice(0, 300), pos: isStr(c.pos) ? c.pos : '', gram: isStr(c.gram) ? c.gram : '',
+      ex: isStr(c.ex) ? c.ex.slice(0, 600) : '', exTr: isStr(c.exTr) ? c.exTr.slice(0, 600) : '', src: isStr(c.src) ? c.src.slice(0, 200) : '',
+      seen: Array.isArray(c.seen) ? c.seen.filter(isStr).slice(0, 20) : [], created: +c.created || Date.now(), due: +c.due || Date.now(),
+      ivl: +c.ivl || 0, ease: +c.ease || 2.5, reps: +c.reps || 0, upd: +c.upd || 0 };
+    const ex = cards.find(x => x.id === card.id);
+    if (ex && (ex.upd || 0) > card.upd) continue;
+    try { await Store.put('cards', card.id, card); } catch (e) { saveFail(e); break; }
+    cards = cards.filter(x => x.id !== card.id).concat(card); nc++;
+  }
+  /* books: add the ones this device does not have */
+  for (const bk of Array.isArray(data.books) ? data.books : []) {
+    const m = bk?.meta; if (!m || !isStr(m.id) || !isStr(m.title) || !Array.isArray(bk.chunks)) continue;
+    if (books.some(b => b.id === m.id || bookKey(b) === bookKey(m))) continue;
+    const meta = { id: m.id.slice(0, 40), title: m.title.slice(0, 200), author: isStr(m.author) ? m.author.slice(0, 120) : '', n: bk.chunks.length,
+      toc: Array.isArray(m.toc) ? m.toc.filter(e => e && isStr(e.t)).map(e => ({ t: e.t.slice(0, 200), c: +e.c || 0, p: +e.p || 0 })).slice(0, 600) : [],
+      words: +m.words || 0, pos: { c: +m.pos?.c || 0, p: +m.pos?.p || 0 }, pct: +m.pct || 0, at: +m.at || 0, added: +m.added || Date.now(), opened: +m.opened || 0,
+      cefr: CEFR.includes(m.cefr) ? m.cefr : undefined, shelf: isStr(m.shelf) ? m.shelf.slice(0, 40) : '' };
+    try {
+      for (let i = 0; i < bk.chunks.length; i++) await IDB.put('chunks', meta.id + '_' + i, { t: isStr(bk.chunks[i]) ? bk.chunks[i] : '' });
+      await IDB.put('books', meta.id, meta);
+    } catch (e) { saveFail(e); break; }
+    books.push(meta); nbk++;
+  }
+  /* reading progress for books already here */
+  for (const pr of Array.isArray(data.prog) ? data.prog : []) {
+    const b = books.find(x => bookKey(x) === pr?.key);
+    if (b && (+pr.at || 0) > (b.at || 0) && pr.pos) { b.pos = { c: +pr.pos.c || 0, p: +pr.pos.p || 0 }; b.pct = +pr.pct || 0; b.at = +pr.at; IDB.put('books', b.id, clone(b)).catch(() => {}); }
+  }
+  indexKnown(); renderLib(); renderCards(); renderBadge(); renderBackup();
+  toast(t('bkDone', nc, nbk));
+}
+
 /* ============ start ============ */
 (async () => {
   try { const s = JSON.parse(lsGet('lz-set') || 'null'); if (s) S = { ...S, ...s }; } catch {}
   if (S.font === 'sans' && !lsGet('lz-set')?.includes('"rf"')) S.rf = 'onest';
+  if (!S.dense) { if (S.size >= 16) S.size = 15; if (S.lh >= 1.4) S.lh = 1.35; S.dense = 1; }
   applySettings();
   await Store.init();
   try { const s = await Store.get('kv', 'settings'); if (s) for (const k of Object.keys(S)) if (s[k] != null) S[k] = s[k]; } catch {}
+  if (!S.dense) { if (S.size >= 16) S.size = 15; if (S.lh >= 1.4) S.lh = 1.35; S.dense = 1; saveSettings(); }
   applySettings(); setMode();
   loadDict();
   try { books = (await IDB.all('books')) || []; } catch { books = []; }
   try { cards = (await Store.all('cards')) || []; } catch { cards = []; }
-  indexKnown(); renderLib(); renderBadge();
+  for (const b of books) if (b.shelf === undefined) { b.shelf = (b.pct || 0) >= 99 ? 'done' : b.opened ? 'reading' : 'want'; IDB.put('books', b.id, clone(b)).catch(() => {}); }
+  indexKnown(); renderLib(); renderBadge(); renderBackup();
   Store.migrate();
   setTimeout(rateBooks, 1500);
   if (!books.length && !lsGet('lz-sample')) {
