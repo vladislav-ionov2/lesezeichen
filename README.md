@@ -11,7 +11,7 @@ A small reader for German books that I built for my own use. I wanted to read re
 ## What it does
 
 - **Your own books.** Upload EPUB (without DRM) or plain-text files. *Also sprach Zarathustra* is included so there is something to read right away.
-- **Page turning** like a real book (swipe, tap the edges or use the arrow keys) with page numbers, or continuous scrolling if you prefer.
+- **Three reading modes:** *Auto* (a page a little taller than the screen: scroll down a bit, then turn the page), *Pages only* (swipe, tap the edges or use the arrow keys) and *Scroll only*. Page numbers and the current chapter are always shown.
 - **Tap a word** to see its dictionary form, part of speech, pronunciation (IPA), difficulty level (A1–C2) and translation. Lookups use an offline dictionary, so they are instant, free and work without internet.
 - **Real German grammar.** Inflected forms are traced back to the dictionary form: *Träumen* → *der Traum*, *ging* → *gehen*. Separable verbs are put back together from the sentence: in *„Er fing an zu weinen“*, tapping *fing* gives *anfangen*. Compound nouns are split when the whole word is missing: *Haustür* → *Haus + Tür*.
 - **Sentence translation** of the current sentence or any selected text, done by an AI. This is optional.

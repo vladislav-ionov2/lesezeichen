@@ -33,10 +33,11 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const T = {
   ru: {
     all: 'Все', weak: 'Плохо', medium: 'Средне', strong: 'Хорошо', lvlTitle: 'Примерный уровень книги (оценка ИИ, с запасом)',
-    modeL: 'Чтение', modePages: 'Страницы', modeScroll: 'Прокрутка', pageOf: 'стр. %s из %s', wordLvl: 'Сложность слова (по частоте в немецком языке)',
+    modeL: 'Чтение', pageOf: 'стр. %s из %s', wordLvl: 'Сложность слова (по частоте в немецком языке)',
     alignL: 'Выравнивание', alignJ: 'По ширине', alignL2: 'По левому краю',
     bkTitle: 'Резервная копия', bkText: 'Сохраняет карточки, прогресс чтения, настройки и (по желанию) книги в один файл на устройство. Если браузер всё сотрёт, восстановите из этого файла.', bkWithBooks: 'Вместе с книгами', bkMake: 'Сохранить копию', bkLoad: 'Восстановить из файла', bkReady: 'Файл готов: %s МБ', bkSaveFile: 'Сохранить файл', bkPreparing: 'Готовлю копию…', bkLast: 'Последняя копия: %s', bkNever: 'Копий ещё не было.', bkSaved: 'Копия сохранена', bkBad: 'Это не файл копии Lesezeichen.', bkAsk: 'Восстановить из копии от %s? Карточек: %s, книг: %s. Существующие данные объединятся с копией.', bkRestore: 'Восстановить', bkDone: 'Восстановлено: %s карточек, %s книг', bkNag: 'Вы давно не сохраняли резервную копию.', bkGo: 'Сохранить', bkFail: 'Не получилось сохранить файл.',
     toScroll: 'Листать прокруткой', toPages: 'Листать страницами', nowScroll: 'Режим: прокрутка вниз', nowPages: 'Режим: страницы',
+    modeAuto: 'Авто', modePages: 'Только страницы', modeScroll: 'Только прокрутка',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -80,10 +81,11 @@ const T = {
   },
   en: {
     all: 'All', weak: 'Weak', medium: 'Medium', strong: 'Known', lvlTitle: 'Estimated book level (AI estimate, on the strict side)',
-    modeL: 'Reading', modePages: 'Pages', modeScroll: 'Scroll', pageOf: 'p. %s of %s', wordLvl: 'Word difficulty (by how common it is in German)',
+    modeL: 'Reading', pageOf: 'p. %s of %s', wordLvl: 'Word difficulty (by how common it is in German)',
     alignL: 'Alignment', alignJ: 'Justified', alignL2: 'Left',
     bkTitle: 'Backup', bkText: 'Saves your cards, reading progress, settings and (optionally) books into one file on your device. If the browser wipes everything, restore from that file.', bkWithBooks: 'Include books', bkMake: 'Save a backup', bkLoad: 'Restore from file', bkReady: 'File ready: %s MB', bkSaveFile: 'Save file', bkPreparing: 'Preparing the backup…', bkLast: 'Last backup: %s', bkNever: 'No backup yet.', bkSaved: 'Backup saved', bkBad: 'This is not a Lesezeichen backup file.', bkAsk: 'Restore the backup from %s? Cards: %s, books: %s. Your current data will be merged with it.', bkRestore: 'Restore', bkDone: 'Restored: %s cards, %s books', bkNag: 'You have not saved a backup for a while.', bkGo: 'Back up', bkFail: 'Could not save the file.',
     toScroll: 'Switch to scrolling', toPages: 'Switch to pages', nowScroll: 'Mode: scrolling', nowPages: 'Mode: pages',
+    modeAuto: 'Auto', modePages: 'Pages only', modeScroll: 'Scroll only',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -127,10 +129,11 @@ const T = {
   },
   uk: {
     all: 'Усі', weak: 'Погано', medium: 'Середньо', strong: 'Добре', lvlTitle: 'Орієнтовний рівень книжки (оцінка ШІ, із запасом)',
-    modeL: 'Читання', modePages: 'Сторінки', modeScroll: 'Прокручування', pageOf: 'с. %s з %s', wordLvl: 'Складність слова (за частотою в німецькій мові)',
+    modeL: 'Читання', pageOf: 'с. %s з %s', wordLvl: 'Складність слова (за частотою в німецькій мові)',
     alignL: 'Вирівнювання', alignJ: 'По ширині', alignL2: 'По лівому краю',
     bkTitle: 'Резервна копія', bkText: 'Зберігає картки, прогрес читання, налаштування і (за бажанням) книжки в один файл на пристрій. Якщо браузер усе зітре, відновіть із цього файлу.', bkWithBooks: 'Разом із книжками', bkMake: 'Зберегти копію', bkLoad: 'Відновити з файлу', bkReady: 'Файл готовий: %s МБ', bkSaveFile: 'Зберегти файл', bkPreparing: 'Готую копію…', bkLast: 'Остання копія: %s', bkNever: 'Копій ще не було.', bkSaved: 'Копію збережено', bkBad: 'Це не файл копії Lesezeichen.', bkAsk: 'Відновити з копії від %s? Карток: %s, книжок: %s. Наявні дані об’єднаються з копією.', bkRestore: 'Відновити', bkDone: 'Відновлено: %s карток, %s книжок', bkNag: 'Ви давно не зберігали резервну копію.', bkGo: 'Зберегти', bkFail: 'Не вдалося зберегти файл.',
     toScroll: 'Гортати прокручуванням', toPages: 'Гортати сторінками', nowScroll: 'Режим: прокручування вниз', nowPages: 'Режим: сторінки',
+    modeAuto: 'Авто', modePages: 'Лише сторінки', modeScroll: 'Лише прокручування',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -173,7 +176,7 @@ const T = {
     pos: { n: 'ім.', v: 'дієслово', adj: 'прикм.', adv: 'присл.', prep: 'прийм.', pron: 'займ.', conj: 'спол.', num: 'числ.', int: 'вигук', art: 'артикль', ptcl: 'частка' }
   }
 };
-let S = { lang: 'en', size: 15, font: 'serif', lh: 1.35, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, rf: 'literata', just: true, dense: 0 };
+let S = { lang: 'en', size: 15, font: 'serif', lh: 1.35, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, mode: 'auto', rf: 'literata', just: true, dense: 0 };
 const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
 const LNAME = () => ({ en: 'English', ru: 'Russian', uk: 'Ukrainian' })[S.lang] || 'English';
 
@@ -775,18 +778,23 @@ async function loadChunk(c, p = 0) {
 }
 
 /* ============ page mode: the chapter is laid out in CSS columns, one column per page ============ */
-const P = { on: false, i: 0, n: 1, w: 0, starts: [], drag: null, lastWheel: 0 };
+const MODE_KEY = { auto: 'modeAuto', pages: 'modePages', scroll: 'modeScroll' };
+const P = { on: false, hy: false, i: 0, n: 1, w: 0, starts: [], drag: null, lastWheel: 0 };
 const clip = $('#clip');
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 function setMode() {
-  P.on = !!S.pages;
-  $('#rMode').title = $('#rMode').ariaLabel = t(P.on ? 'toScroll' : 'toPages');
+  if (!['auto', 'pages', 'scroll'].includes(S.mode)) S.mode = S.pages === false ? 'scroll' : 'auto';
+  P.on = S.mode !== 'scroll'; P.hy = S.mode === 'auto';
+  $('#rMode').title = $('#rMode').ariaLabel = t('modeL') + ': ' + t(MODE_KEY[S.mode]);
+  $('#rMode').dataset.mode = S.mode;
   $('#reader').classList.toggle('paged', P.on);
+  $('#reader').classList.toggle('hybrid', P.hy);
+  clip.scrollTop = 0;
   if (!P.on) { page.style.transform = ''; page.style.transition = ''; }
   if (R.book && !$('#reader').hidden) loadChunk(R.c, R.p);
 }
 function layoutPages() {
-  const W = clip.clientWidth, H = scroller.clientHeight - 34;
+  const W = clip.clientWidth, H = Math.round((scroller.clientHeight - 34) * (P.hy ? 1.6 : 1));   // auto mode: a page is a bit taller than the screen
   const G = Math.round(Math.max(14, Math.min(36, W * .04)));
   page.style.setProperty('--pw', (W - 2 * G) + 'px'); page.style.setProperty('--gap', (2 * G) + 'px');
   page.style.setProperty('--ph', H + 'px'); page.style.setProperty('--g', G + 'px');
@@ -803,12 +811,13 @@ function layoutPages() {
 }
 function pageOfPara(i) { return P.starts[Math.max(0, i)] || 0; }
 function paraOfPage(pg) { let lo = 0, hi = P.starts.length - 1, r = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (P.starts[m] <= pg) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
-function goPage(i, animate = true) {
-  if (i < 0) { if (R.c > 0) loadChunk(R.c - 1, 'last'); else goPage(0); return; }
+function goPage(i, animate = true, toBottom = false) {
+  if (i < 0) { if (R.c > 0) { P.toBottom = toBottom; loadChunk(R.c - 1, 'last'); } else goPage(0); return; }
   if (i >= P.n) { if (R.c < R.book.n - 1) loadChunk(R.c + 1, 0); else goPage(P.n - 1); return; }
   P.i = i;
   page.style.transition = animate && !reduced() ? 'transform .42s cubic-bezier(.22,.8,.25,1)' : 'none';
   page.style.transform = `translateX(${-i * P.w}px)`;
+  if (P.hy) { const tb = toBottom || P.toBottom; P.toBottom = false; clip.scrollTop = tb ? clip.scrollHeight : 0; }
   R.p = paraOfPage(i);
   pageInfo();
   clearTimeout(R.saveT); R.saveT = setTimeout(savePos, 1500);
@@ -854,6 +863,15 @@ const endDrag = () => {
 clip.addEventListener('pointerup', endDrag); clip.addEventListener('pointercancel', endDrag);
 clip.addEventListener('wheel', e => {
   if (!P.on) return;
+  if (P.hy && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+    const atBottom = clip.scrollTop + clip.clientHeight >= clip.scrollHeight - 2, atTop = clip.scrollTop <= 1;
+    if (!((e.deltaY > 0 && atBottom) || (e.deltaY < 0 && atTop))) { P.edge = 0; return; }
+    e.preventDefault();
+    const now = Date.now(); if (now - P.lastWheel < 500) return;
+    P.lastWheel = now;
+    if (++P.edge < 2) return;          // a second push at the edge turns the page
+    P.edge = 0; goPage(P.i + (e.deltaY > 0 ? 1 : -1), true, e.deltaY < 0); return;
+  }
   e.preventDefault();
   const now = Date.now(); if (now - P.lastWheel < 450) return;
   const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -862,9 +880,21 @@ clip.addEventListener('wheel', e => {
 }, { passive: false });
 document.addEventListener('keydown', e => {
   if (!P.on || $('#reader').hidden || !$('#sheet').hidden || /input|textarea|select/i.test(e.target.tagName)) return;
+  if (P.hy && ['ArrowDown', 'ArrowUp'].includes(e.key)) return;
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); goPage(P.i + 1); }
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); goPage(P.i - 1); }
 });
+clip.addEventListener('touchstart', e => {
+  if (!P.hy || e.touches.length !== 1) { P.pull = null; return; }
+  P.pull = { y: e.touches[0].clientY, x: e.touches[0].clientX, bottom: clip.scrollTop + clip.clientHeight >= clip.scrollHeight - 2, top: clip.scrollTop <= 1 };
+}, { passive: true });
+clip.addEventListener('touchend', e => {
+  const pl = P.pull; P.pull = null; if (!pl || P.drag?.moving) return;
+  const t0 = e.changedTouches[0], dy = t0.clientY - pl.y, dx = t0.clientX - pl.x;
+  if (Math.abs(dx) > Math.abs(dy)) return;
+  if (pl.bottom && dy < -70) goPage(P.i + 1);
+  else if (pl.top && dy > 70) goPage(P.i - 1, true, true);
+}, { passive: true });
 let resizeT;
 addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (P.on && R.book && !$('#reader').hidden) { const p = R.p; layoutPages(); goPage(pageOfPara(p), false); } }, 150); });
 function trackPos() {
@@ -906,7 +936,7 @@ $('#rAa').onclick = () => {
       h('button', { text: 'A+', onclick: () => { setFont(1); out.textContent = S.size; } })])]),
     h('div', { class: 'row col' }, [h('span', { text: t('fontL') }), fontPicker()]),
     h('div', { class: 'row' }, [h('span', { text: t('alignL') }), segOf([[true, t('alignJ')], [false, t('alignL2')]], () => !!S.just, v => { S.just = v; relayout(); })]),
-    h('div', { class: 'row' }, [h('span', { text: t('modeL') }), segOf([[true, t('modePages')], [false, t('modeScroll')]], () => !!S.pages, v => { S.pages = v; setTimeout(setMode, 0); })]),
+    h('div', { class: 'row col' }, [h('span', { text: t('modeL') }), segOf([['auto', t('modeAuto')], ['pages', t('modePages')], ['scroll', t('modeScroll')]], () => S.mode, v => { S.mode = v; setTimeout(setMode, 0); })]),
     h('div', { class: 'row' }, [h('span', { text: t('hlL') }), segOf([[true, t('on')], [false, t('off')]], () => S.hl, v => S.hl = v)])
   ], true);
 };
@@ -924,7 +954,7 @@ page.addEventListener('click', e => {
     if (x < .3) goPage(P.i - 1); else if (x > .7) goPage(P.i + 1);
   }
 });
-$('#rMode').onclick = () => { S.pages = !S.pages; saveSettings(); setMode(); toast(t(S.pages ? 'nowPages' : 'nowScroll')); };
+$('#rMode').onclick = () => { S.mode = { auto: 'pages', pages: 'scroll', scroll: 'auto' }[S.mode] || 'auto'; saveSettings(); setMode(); toast(t('modeL') + ': ' + t(MODE_KEY[S.mode])); };
 $('#pgPrev').onclick = () => goPage(P.i - 1);
 $('#pgNext').onclick = () => goPage(P.i + 1);
 const SENT_RE = /[^.!?…]+(?:[.!?…]+["»«“”'’)]*|$)\s*/g;
@@ -942,7 +972,8 @@ function openWord(w) {
   requestAnimationFrame(() => {
     const sh = $('#sheet').getBoundingClientRect(), r = w.getBoundingClientRect();
     if (r.bottom <= sh.top - 12) return;
-    if (P.on) clip.style.transform = `translateY(${-Math.min(r.top - 70, r.bottom - sh.top + 40)}px)`;
+    if (P.hy) clip.scrollBy({ top: r.bottom - sh.top + 60, behavior: 'smooth' });
+    else if (P.on) clip.style.transform = `translateY(${-Math.min(r.top - 70, r.bottom - sh.top + 40)}px)`;
     else scroller.scrollBy({ top: r.bottom - sh.top + 60, behavior: 'smooth' });
   });
 }

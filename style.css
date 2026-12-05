@@ -246,6 +246,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 .nag span{flex:1 1 200px}
 
 /* reader mode button shows the mode you would switch to */
-#rMode .m-pages{display:none}
-#reader:not(.paged) #rMode .m-scroll{display:none}
-#reader:not(.paged) #rMode .m-pages{display:block}
+#rMode svg{display:none}
+#rMode[data-mode=auto] .m-auto,#rMode[data-mode=pages] .m-pages,#rMode[data-mode=scroll] .m-scroll{display:block}
+#reader.hybrid #clip{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#reader.hybrid #page{padding-bottom:28px}
