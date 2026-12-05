@@ -19,6 +19,11 @@ Part of the FreeDict project, https://freedict.org/.
 This dictionary is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 (https://www.gnu.org/licenses/gpl-3.0.html), and the GNU Affero General Public License, version 3, where each applies to different parts of the work. It is distributed WITHOUT ANY WARRANTY.
 The original source is available from https://ftp.tu-chemnitz.de/pub/Local/urz/ding/ and https://freedict.org/downloads/.
 
-## forms-ru.json, forms-en.json
+## de-uk.json
+
+"Німецько-український словник (укладач Володимир Влад)", Linguisto, static version of 2015-12-31 (https://linguisto.eu/, https://sourceforge.net/projects/linguisto-de-uk/).
+License: Creative Commons Attribution. Converted from the Slob file; pronunciation and plural forms were added from the other dictionaries in this folder where missing.
+
+## forms-ru.json, forms-en.json, forms-uk.json
 
 Word-form → dictionary-form tables derived from the German lemma data of simplemma 2.0.0 (https://github.com/adbar/simplemma, MIT License). simplemma credits its German data to Wiktionary/Kaikki and other open sources. See its `licenses` folder for details.

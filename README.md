@@ -17,7 +17,7 @@ A small reader for German books that I built for my own use. I wanted to read re
 - **Flashcards** with spaced repetition. Make cards from the book or by hand. The example sentence can come from the book itself, from the AI, or be your own.
 - **Highlighting.** Words that are already in your cards are marked in the text: yellow while you are learning them, green once you know them.
 - **Comfortable reading:** sepia, light and dark themes, adjustable text size and fonts, a table of contents, saved reading position, and text-to-speech with a choice of German voices.
-- **English or Russian interface**, with the translation language to match.
+- **English, Ukrainian or Russian interface**, with the translation language to match. Each language has its own offline dictionary; words a smaller dictionary lacks are looked up in the English one.
 
 ## How it works
 
@@ -67,6 +67,7 @@ This is a personal project. I came up with the idea and the feature list, made t
 
 - German–Russian dictionary: [FreeDict](https://freedict.org/) + [WikDict](https://www.wikdict.com/), based on Wiktionary, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - German–English dictionary: [Ding](https://dict.tu-chemnitz.de/) via FreeDict, GNU GPL. Details in [`dict/LICENSES.md`](dict/LICENSES.md).
+- German–Ukrainian dictionary: [Linguisto](https://sourceforge.net/projects/linguisto-de-uk/) by Volodymyr Vlad, Creative Commons Attribution.
 - Word forms: derived from the lemma data of [simplemma](https://github.com/adbar/simplemma) (MIT).
 - Built-in book: Friedrich Nietzsche, *Also sprach Zarathustra* (1883–1885), public domain, text from [Project Gutenberg #7205](https://www.gutenberg.org/ebooks/7205).
 - [JSZip](https://stuk.github.io/jszip/) (MIT), loaded from cdnjs.

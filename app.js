@@ -62,7 +62,7 @@ const T = {
     tipLinux: 'На Linux встроенные голоса браузера звучат роботом. Выберите «Голос Claude» или откройте приложение в Chrome: там есть «Google Deutsch».',
     tipOther: 'Голоса с пометкой Natural, Enhanced, Premium или Google звучат лучше всего.',
     dictL: 'Офлайн-словарь', dictOk: 'Установлен: %s слов. Перевод слов мгновенный, бесплатный и работает без интернета.',
-    dictNo: 'Ещё не установлен. Пока слова переводит ИИ.', dictLoading: 'Загружаю словарь…',
+    dictNo: 'Ещё не установлен. Пока слова переводит ИИ.', dictFb: 'Для этого языка офлайн-словаря пока нет: слова мгновенно переводятся на английский, а точный перевод даёт кнопка ИИ.', dictLoading: 'Загружаю словарь…',
     books: 'Книги хранятся только на этом устройстве, в браузере.',
     cloud: 'Карточки, настройки и прогресс чтения хранятся в вашем аккаунте Claude и синхронизируются между устройствами. Видите их только вы.',
     local: 'Карточки тоже пока хранятся только на этом устройстве: облако аккаунта сейчас недоступно.',
@@ -104,7 +104,7 @@ const T = {
     tipLinux: 'Built-in browser voices on Linux sound robotic. Pick “Claude voice”, or open the app in Chrome, which has “Google Deutsch”.',
     tipOther: 'Voices marked Natural, Enhanced, Premium or Google sound best.',
     dictL: 'Offline dictionary', dictOk: 'Installed: %s words. Word lookups are instant, free and work offline.',
-    dictNo: 'Not installed yet. The AI translates words for now.', dictLoading: 'Loading the dictionary…',
+    dictNo: 'Not installed yet. The AI translates words for now.', dictFb: 'There is no offline dictionary for this language yet: words are translated into English instantly, and the AI button gives the exact translation.', dictLoading: 'Loading the dictionary…',
     books: 'Books are kept only on this device, in the browser.',
     cloud: 'Cards, settings and reading progress are kept in your Claude account and sync between devices. Only you can see them.',
     local: 'Cards are also only on this device for now: account storage is unavailable.',
@@ -114,11 +114,53 @@ const T = {
     saveErr: 'Could not save. Check your connection.', part: 'part %s of %s', notFound: 'That does not look like a German word.',
     edit: 'Edit card', compound: 'Compound: %s', moving: 'Moving books to this device…',
     pos: { n: 'noun', v: 'verb', adj: 'adj.', adv: 'adv.', prep: 'prep.', pron: 'pron.', conj: 'conj.', num: 'num.', int: 'interj.', art: 'article', ptcl: 'particle' }
+  },
+  uk: {
+    lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
+    libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
+    emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
+    gutenberg: 'Безкоштовні німецькі книжки на Project Gutenberg',
+    importing: 'Читаю книжку…', savingP: 'Зберігаю книжку: %s%', badFile: 'Не вдалося прочитати файл. Підходять EPUB без захисту (DRM) і TXT.',
+    noText: 'У файлі не знайшлося тексту.', added: 'Книжку додано', del: 'Видалити', cancel: 'Скасувати',
+    delBook: 'Видалити книжку «%s»? Картки залишаться.', toc: 'Зміст', next: 'Далі', prev: 'Попередня частина',
+    endBook: 'Кінець книжки', loadingBook: 'Відкриваю…', chunkErr: 'Не вдалося завантажити цю частину книжки.',
+    trSent: 'Перекласти речення', addCard: 'До карток', inCards: 'Уже в картках', listen: 'Слухати',
+    askAI: 'Уточнити в ШІ', aiLabel: 'ШІ, з урахуванням контексту', dictSrc: 'Словник', notInDict: 'Цього слова немає в словнику.',
+    aiOff: 'ШІ недоступний. Відкрийте застосунок у Claude або додайте безкоштовний ключ Gemini в налаштуваннях.', badKey: 'Ключ Gemini не підійшов. Перевірте його в налаштуваннях.',
+    aiL: 'ШІ для речень і прикладів', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Ключ Gemini API', getKey: 'Отримати безкоштовний ключ', gNote: 'Ключ зберігається лише на цьому пристрої й надсилається лише до Google. На безкоштовному тарифі Google може використовувати запити для покращення своїх моделей. Усередині Claude працює лише ШІ Claude.', sampleCred: 'Вбудована книжка: Фрідріх Ніцше, «Also sprach Zarathustra» (1883–1885), текст із Project Gutenberg (№ 7205), суспільне надбання.',
+    aiBusy: 'Забагато запитів. Зачекайте хвилину й спробуйте знову.', aiErr: 'Не вдалося отримати відповідь ШІ.',
+    retry: 'Ще раз', loading: 'Перекладаю…', chooseEx: 'Приклад для картки', fromBook: 'З книжки',
+    aiEx: 'Приклади від ШІ', moreAi: 'Ще приклади від ШІ', save: 'Зберегти картку', saved: 'Картку збережено', trLabel: 'Переклад',
+    wordLabel: 'Німецьке слово', exLoading: 'Добираю приклади…', noEx: 'Без прикладу', ownEx: 'Свій приклад', ownExPh: 'Впишіть своє речення',
+    ownExTr: 'Переклад прикладу (необов’язково)', due: 'До повторення', total: 'Усього', review: 'Повторити',
+    nothingDue: 'На сьогодні все повторено', show: 'Показати переклад', again: 'Не знаю', good: 'Знаю', easy: 'Легко',
+    newCard: 'Нова картка', search: 'Пошук у картках', needWord: 'Впишіть слово й переклад.',
+    noCards: 'Карток поки немає. Торкніться слова в книжці й виберіть «До карток» або створіть картку самі.',
+    sessionDone: 'Готово! Повторено карток:', close: 'Закрити', uiLang: 'Мова застосунку й перекладу',
+    textSize: 'Розмір тексту', fontL: 'Шрифт для читання', serif: 'Із засічками', sans: 'Без засічок',
+    spacing: 'Міжрядковий інтервал', storage: 'Де зберігаються дані', theme: 'Тема',
+    skAuto: 'Авто', skLight: 'Світла', skSepia: 'Пісочна', skDark: 'Темна',
+    hlL: 'Підсвічувати слова з карток', on: 'Так', off: 'Ні', voice: 'Голос озвучення', test: 'Прослухати',
+    vAuto: 'Автоматично (найкращий доступний)', vClaude: 'Голос Claude (природний)',
+    tipIos: 'Порада для iPhone: Параметри → Доступність → Озвучений вміст → Голоси → Німецька → завантажте «Anna (покращений)». Потім виберіть її тут.',
+    tipLinux: 'На Linux вбудовані голоси браузера звучать як робот. Виберіть «Голос Claude» або відкрийте застосунок у Chrome: там є «Google Deutsch».',
+    tipOther: 'Найкраще звучать голоси з позначкою Natural, Enhanced, Premium або Google.',
+    dictL: 'Офлайн-словник', dictOk: 'Встановлено: %s слів. Переклад слів миттєвий, безкоштовний і працює без інтернету. Слова, яких у ньому немає, показуються з англійського словника.',
+    dictNo: 'Німецько-українського офлайн-словника поки немає. Слова перекладає ШІ.', dictFb: 'Німецько-українського офлайн-словника поки немає, тому слова миттєво перекладаються англійською, а український переклад дає кнопка «Уточнити в ШІ».', dictLoading: 'Завантажую словник…',
+    books: 'Книжки зберігаються лише на цьому пристрої, у браузері.',
+    cloud: 'Картки, налаштування й прогрес читання зберігаються у вашому акаунті Claude і синхронізуються між пристроями. Бачите їх лише ви.',
+    local: 'Картки теж поки зберігаються лише на цьому пристрої: сховище акаунта зараз недоступне.',
+    usage: 'Зайнято на пристрої: %s МБ', privacy: 'До ШІ надходить лише слово чи речення, яке ви самі попросили уточнити.',
+    removeCard: 'Видалити картку «%s»?', quotaFull: 'Сховище заповнене. Видаліть стару книжку.',
+    sel: 'Перекласти виділене', chapter: 'Розділ', today: 'сьогодні', inDays: 'через %s дн.', noVoice: 'Не знайшлося німецького голосу.',
+    saveErr: 'Не вдалося зберегти. Перевірте інтернет.', part: 'частина %s з %s', notFound: 'Не схоже на німецьке слово.',
+    edit: 'Змінити картку', compound: 'Складене слово: %s', moving: 'Переношу книжки на пристрій…',
+    pos: { n: 'ім.', v: 'дієслово', adj: 'прикм.', adv: 'присл.', prep: 'прийм.', pron: 'займ.', conj: 'спол.', num: 'числ.', int: 'вигук', art: 'артикль', ptcl: 'частка' }
   }
 };
 let S = { lang: 'en', size: 20, font: 'serif', lh: 1.7, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite' };
 const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
-const LNAME = () => S.lang === 'en' ? 'English' : 'Russian';
+const LNAME = () => ({ en: 'English', ru: 'Russian', uk: 'Ukrainian' })[S.lang] || 'English';
 
 /* ============ storage ============
    Books: always in this browser (IndexedDB).
@@ -208,9 +250,9 @@ const Store = {
 function saveFail(e) { toast(e?.code === 'quota_exceeded' || e?.name === 'QuotaExceededError' ? t('quotaFull') : t('saveErr')); }
 
 /* ============ offline dictionary ============ */
-const DICT = { ru: null, en: null }, FORMSL = { ru: null, en: null }, DSTATE = { ru: 'idle', en: 'idle' };
+const DICT = { ru: null, en: null, uk: null }, FORMSL = { ru: null, en: null, uk: null }, DSTATE = { ru: 'idle', en: 'idle', uk: 'idle' };
 const DICT_V = 1;
-const dictReady = () => !!DICT[S.lang];
+const dictReady = () => !!(DICT[S.lang] || DICT.en);
 async function fetchJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadDict(lang = S.lang) {
   if (DICT[lang] || DSTATE[lang] === 'loading' || DSTATE[lang] === 'missing') return;
@@ -229,11 +271,12 @@ async function loadDict(lang = S.lang) {
     DICT[lang] = pack.d; FORMSL[lang] = m; DSTATE[lang] = 'ok';
   } catch (e) { console.warn('dictionary', e); DSTATE[lang] = 'missing'; }
   renderDictNote();
+  if (lang !== 'en') loadDict('en');   // English as a backup for words the own dictionary lacks
 }
 function renderDictNote() {
-  const st = DSTATE[S.lang];
-  $('#dictCred').textContent = 'FreeDict + WikDict / Wiktionary (CC BY-SA 4.0), Ding (GPL), simplemma.';
-  $('#dictNote').textContent = st === 'ok' ? t('dictOk', Object.keys(DICT[S.lang]).length.toLocaleString()) : st === 'loading' ? t('dictLoading') : t('dictNo');
+  const st = DSTATE[S.lang] === 'missing' && DICT.en ? 'fallback' : DSTATE[S.lang];
+  $('#dictCred').textContent = 'FreeDict + WikDict / Wiktionary (CC BY-SA 4.0), Ding (GPL), Linguisto (CC BY), simplemma.';
+  $('#dictNote').textContent = st === 'ok' ? t('dictOk', Object.keys(DICT[S.lang]).length.toLocaleString()) : st === 'fallback' ? t('dictFb') : st === 'loading' ? t('dictLoading') : t('dictNo');
 }
 const PARTS = ['ab', 'an', 'auf', 'aus', 'bei', 'dar', 'durch', 'ein', 'empor', 'entgegen', 'fern', 'fest', 'fort', 'heim', 'her', 'heran', 'herauf', 'heraus', 'herbei', 'herein', 'herum', 'herunter', 'hervor', 'hin', 'hinauf', 'hinaus', 'hinein', 'hinunter', 'hinzu', 'kennen', 'los', 'mit', 'nach', 'nieder', 'statt', 'teil', 'um', 'vor', 'voran', 'voraus', 'vorbei', 'vorüber', 'weg', 'weiter', 'wieder', 'zu', 'zurecht', 'zurück', 'zusammen'];
 function sepParticles(sent, word) {
@@ -244,10 +287,19 @@ function sepParticles(sent, word) {
   for (let j = i + 1; j < toks.length && !/^[.,;:!?…–—]$/.test(toks[j]); j++) if (PARTS.includes(toks[j].toLowerCase())) out.unshift(toks[j].toLowerCase());
   return out;
 }
-function entry(head) { const e = head && DICT[S.lang]?.[head]; return e ? { head, pos: e[0] || '', g: e[1] || '', tr: e[2], gram: e[3] || '', ipa: e[4] || '' } : null; }
-function lemmaOf(w) { const F = FORMSL[S.lang]; if (!F || !w) return null; return F.get(w) || F.get(w.toLowerCase()) || null; }
+let LK = 'en';   // dictionary used by the current lookup
+function entry(head) { const e = head && DICT[LK]?.[head]; return e ? { head, pos: e[0] || '', g: e[1] || '', tr: e[2], gram: e[3] || '', ipa: e[4] || '' } : null; }
+function lemmaOf(w) { const F = FORMSL[LK]; if (!F || !w) return null; return F.get(w) || F.get(w.toLowerCase()) || null; }
 function dictLookup(word, sent) {
-  if (!dictReady()) return null;
+  for (const L of [S.lang, 'en']) {
+    if (!DICT[L]) continue;
+    LK = L; const r = lookupIn(word, sent);
+    if (r) return { ...r, lang: L };
+    if (L === 'en') break;
+  }
+  return null;
+}
+function lookupIn(word, sent) {
   const lw = word.toLowerCase(), cap = lw[0].toUpperCase() + lw.slice(1);
   const lem = lemmaOf(word) || lemmaOf(cap);
   const c = [];
@@ -719,15 +771,16 @@ function wordSheet(word, sent, src) {
     body.replaceChildren(...nn([
       h('p', { class: 'gram', text: [posName(e.pos), e.gram].filter(Boolean).join(' · ') }),
       e.parts ? h('p', { class: 'tnote', text: t('compound', e.parts.join(' + ')) }) : null,
-      h('p', { class: 'trl', text: e.tr.split(/;\s*/).slice(0, 5).join('; ') })]));
+      h('p', { class: 'trl', text: e.tr.split(/;\s*/).slice(0, 5).join('; ') }),
+      e.lang !== S.lang ? h('p', { class: 'src', text: 'English · ' + t('dictSrc') }) : null]));
     setAdd(); return true;
   };
   aiB.onclick = () => showAI(false);
   sentB.onclick = () => { sentB.hidden = true; sentBox.hidden = false; translateInto(sentBox, sent); };
   if (dictReady()) fromDict();
-  else if (DSTATE[S.lang] === 'loading') {
+  else if (DSTATE[S.lang] === 'loading' || DSTATE.en === 'loading') {
     body.replaceChildren(spinner(t('dictLoading')));
-    const wait = setInterval(() => { if (DSTATE[S.lang] !== 'loading') { clearInterval(wait); if (!dictReady() || !fromDict()) showAI(true); } }, 100);
+    const wait = setInterval(() => { if (DSTATE[S.lang] !== 'loading' && DSTATE.en !== 'loading') { clearInterval(wait); if (!dictReady() || !fromDict()) showAI(true); } }, 100);
   } else showAI(true);
 }
 function translateInto(box, text) {
