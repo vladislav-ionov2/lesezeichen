@@ -40,6 +40,7 @@ const T = {
     modeAuto: 'Авто', modePages: 'Только страницы', modeScroll: 'Только прокрутка',
     autoLenL: 'Длина страницы в «Авто» (экранов)',
     sh_reading: 'Читаю', sh_want: 'Буду читать', sh_done: 'Прочитано', shManage: 'Полки', shNewPh: 'Новая полка', shAdd: 'Добавить', shMove: 'Переложить на полку', shNone: 'Без полки', bookMenu: 'Книга', shEmpty: 'На этой полке пока пусто.', anki: 'Экспорт для Anki', ankiNone: 'Нет карточек для экспорта.', ankiDone: 'Выгружено карточек: %s. В Anki: Файл → Импорт.',
+    lockOpen: 'Автоперелистывание включено: потяните дальше в конце страницы', lockShut: 'Автоперелистывание выключено',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -90,6 +91,7 @@ const T = {
     modeAuto: 'Auto', modePages: 'Pages only', modeScroll: 'Scroll only',
     autoLenL: 'Page length in Auto (screens)',
     sh_reading: 'Reading', sh_want: 'Want to read', sh_done: 'Finished', shManage: 'Shelves', shNewPh: 'New shelf', shAdd: 'Add', shMove: 'Move to shelf', shNone: 'No shelf', bookMenu: 'Book', shEmpty: 'This shelf is empty.', anki: 'Export for Anki', ankiNone: 'No cards to export.', ankiDone: 'Exported %s cards. In Anki: File → Import.',
+    lockOpen: 'Auto turn on: pull further at the end of the page', lockShut: 'Auto turn off',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -140,6 +142,7 @@ const T = {
     modeAuto: 'Авто', modePages: 'Лише сторінки', modeScroll: 'Лише прокручування',
     autoLenL: 'Довжина сторінки в «Авто» (екранів)',
     sh_reading: 'Читаю', sh_want: 'Буду читати', sh_done: 'Прочитано', shManage: 'Полиці', shNewPh: 'Нова полиця', shAdd: 'Додати', shMove: 'Перекласти на полицю', shNone: 'Без полиці', bookMenu: 'Книжка', shEmpty: 'На цій полиці поки порожньо.', anki: 'Експорт для Anki', ankiNone: 'Немає карток для експорту.', ankiDone: 'Вивантажено карток: %s. В Anki: Файл → Імпорт.',
+    lockOpen: 'Автогортання увімкнено: потягніть далі в кінці сторінки', lockShut: 'Автогортання вимкнено',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -183,7 +186,7 @@ const T = {
   }
 };
 const DEF_SHELVES0 = [{ id: 'reading', name: '' }, { id: 'want', name: '' }, { id: 'done', name: '' }];
-let S = { lang: 'en', size: 15, font: 'serif', lh: 1.35, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, mode: 'auto', autoLen: 3, shelves: DEF_SHELVES0, rf: 'literata', just: true, dense: 0 };
+let S = { lang: 'en', size: 15, font: 'serif', lh: 1.35, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, mode: 'auto', autoLen: 3, autoTurn: false, shelves: DEF_SHELVES0, rf: 'literata', just: true, dense: 0 };
 const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
 const LNAME = () => ({ en: 'English', ru: 'Russian', uk: 'Ukrainian' })[S.lang] || 'English';
 
@@ -843,7 +846,7 @@ function setMode() {
   $('#rMode').dataset.mode = S.mode;
   $('#reader').classList.toggle('paged', P.on);
   $('#reader').classList.toggle('hybrid', P.hy);
-  clip.scrollTop = 0;
+  clip.scrollTop = 0; drawLock();
   if (!P.on) { page.style.transform = ''; page.style.transition = ''; }
   if (R.book && !$('#reader').hidden) loadChunk(R.c, R.p);
 }
@@ -926,12 +929,13 @@ clip.addEventListener('pointerup', endDrag); clip.addEventListener('pointercance
 clip.addEventListener('wheel', e => {
   if (!P.on) return;
   if (P.hy && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+    if (!S.autoTurn) return;                                       // locked: the wheel only scrolls the page
     const atBottom = clip.scrollTop + clip.clientHeight >= clip.scrollHeight - 2, atTop = clip.scrollTop <= 1;
     if (!((e.deltaY > 0 && atBottom) || (e.deltaY < 0 && atTop))) { P.edge = 0; return; }
     e.preventDefault();
     const now = Date.now(); if (now - P.lastWheel < 500) return;
     P.lastWheel = now;
-    if (++P.edge < 2) return;          // a second push at the edge turns the page
+    if (++P.edge < 2) return;                                      // a second push at the edge turns the page
     P.edge = 0; goPage(P.i + (e.deltaY > 0 ? 1 : -1), true, e.deltaY < 0); return;
   }
   e.preventDefault();
@@ -948,7 +952,7 @@ document.addEventListener('keydown', e => {
 });
 clip.addEventListener('touchstart', e => {
   P.touching = true; P.settleUntil = 0;
-  if (!P.hy || e.touches.length !== 1) { P.pull = null; return; }
+  if (!P.hy || !S.autoTurn || e.touches.length !== 1) { P.pull = null; return; }
   P.pull = { y: e.touches[0].clientY, x: e.touches[0].clientX, bottom: clip.scrollTop + clip.clientHeight >= clip.scrollHeight - 2, top: clip.scrollTop <= 1 };
 }, { passive: true });
 clip.addEventListener('touchend', e => {
@@ -956,9 +960,11 @@ clip.addEventListener('touchend', e => {
   const pl = P.pull; P.pull = null; if (!pl || P.drag?.moving) return;
   const t0 = e.changedTouches[0], dy = t0.clientY - pl.y, dx = t0.clientX - pl.x;
   if (Math.abs(dx) > Math.abs(dy)) return;
-  if (pl.bottom && dy < -70) goPage(P.i + 1);
-  else if (pl.top && dy > 70) goPage(P.i - 1, true, true);
+  if (pl.bottom && dy < -70) goPage(P.i + 1);                       // pulled up past the end of the page
+  else if (pl.top && dy > 70) goPage(P.i - 1, true, true);          // pulled down past the start
 }, { passive: true });
+function drawLock() { const b = $('#autoLock'); b.classList.toggle('open', !!S.autoTurn); b.title = b.ariaLabel = t(S.autoTurn ? 'lockOpen' : 'lockShut'); }
+$('#autoLock').onclick = () => { S.autoTurn = !S.autoTurn; saveSettings(); drawLock(); toast(t(S.autoTurn ? 'lockOpen' : 'lockShut')); };
 let resizeT;
 addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (P.on && R.book && !$('#reader').hidden) { const p = R.p; layoutPages(); goPage(pageOfPara(p), false); } }, 150); });
 function trackPos() {
@@ -1022,8 +1028,7 @@ page.addEventListener('click', e => {
 $('#rMode').onclick = () => { S.mode = { auto: 'pages', pages: 'scroll', scroll: 'auto' }[S.mode] || 'auto'; saveSettings(); setMode(); toast(t('modeL') + ': ' + t(MODE_KEY[S.mode])); };
 $('#zoneL').onclick = () => goPage(P.i - 1);
 $('#zoneR').onclick = () => goPage(P.i + 1);
-$('#pgPrev').onclick = () => goPage(P.i - 1);
-$('#pgNext').onclick = () => goPage(P.i + 1);
+
 const SENT_RE = /[^.!?…]+(?:[.!?…]+["»«“”'’)]*|$)\s*/g;
 function sentenceAt(el, w) {
   const text = el.textContent;

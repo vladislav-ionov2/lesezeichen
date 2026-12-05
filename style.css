@@ -263,3 +263,9 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 #reader.paged #zoneL{left:max(0px,calc(50% - 380px))}#reader.paged #zoneR{right:max(0px,calc(50% - 380px))}
 .zone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .zone:hover,.zone:active{opacity:1;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+
+/* auto-turn lock next to the page number (Auto mode only) */
+#pageBar .lock{display:none;width:34px;height:34px;color:var(--mute)}
+#reader.hybrid #pageBar .lock{display:grid}
+.lock svg{width:17px;height:17px}.lock .l-open{display:none}
+.lock.open{color:var(--blue)}.lock.open .l-open{display:block}.lock.open .l-shut{display:none}
