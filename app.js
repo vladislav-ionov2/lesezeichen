@@ -32,6 +32,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 /* ============ i18n ============ */
 const T = {
   ru: {
+    all: 'Все', weak: 'Плохо', medium: 'Средне', strong: 'Хорошо', lvlTitle: 'Примерный уровень книги (оценка ИИ, с запасом)',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -74,6 +75,7 @@ const T = {
     pos: { n: 'сущ.', v: 'глагол', adj: 'прил.', adv: 'нареч.', prep: 'предлог', pron: 'местоим.', conj: 'союз', num: 'числ.', int: 'междом.', art: 'артикль', ptcl: 'частица' }
   },
   en: {
+    all: 'All', weak: 'Weak', medium: 'Medium', strong: 'Known', lvlTitle: 'Estimated book level (AI estimate, on the strict side)',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -116,6 +118,7 @@ const T = {
     pos: { n: 'noun', v: 'verb', adj: 'adj.', adv: 'adv.', prep: 'prep.', pron: 'pron.', conj: 'conj.', num: 'num.', int: 'interj.', art: 'article', ptcl: 'particle' }
   },
   uk: {
+    all: 'Усі', weak: 'Погано', medium: 'Середньо', strong: 'Добре', lvlTitle: 'Орієнтовний рівень книжки (оцінка ШІ, із запасом)',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -512,6 +515,39 @@ const known = new Map();      // lowercased form -> level (1 learning, 2 learned
 const PAL = [['#ffe14d', '#16171c'], ['#2140c4', '#ffffff'], ['#16171c', '#ffe14d'], ['#c62f2f', '#ffffff'], ['#e9ecf5', '#2140c4'], ['#1d7a46', '#ffffff']];
 const bookKey = b => 'k' + hash(b.title).toString(36) + '_' + (b.words || 0);
 
+/* ---- book level (CEFR) estimated by the AI from a few samples of the text ---- */
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const pLevel = (title, author, sample) => `You are a strict examiner for German as a foreign language. Estimate the CEFR level a learner needs to read this book comfortably, judging vocabulary, grammar, sentence length and style from the samples.
+Be strict: when it is between two levels, choose the higher one. Classic literature and philosophy are usually C1–C2.
+Book: "${title}"${author ? ` by ${author}` : ''}
+Samples:
+${sample}
+Return ONLY JSON: {"level":"A1|A2|B1|B2|C1|C2"}`;
+const triedLevel = new Set(); let rating = false;
+async function rateBooks() {
+  if (rating) return; rating = true;
+  try {
+    for (const b of books) {
+      if (b.cefr || triedLevel.has(b.id)) continue;
+      triedLevel.add(b.id);
+      if (!(await ai())) break;
+      const parts = [];
+      for (const c of [...new Set([0, Math.floor(b.n / 2), b.n - 1])]) {
+        const d = await IDB.get('chunks', b.id + '_' + c).catch(() => null); if (!d) continue;
+        const ps = d.t.split('\n').filter(x => x[0] !== '#' && x.length > 80);
+        const mid = ps.slice(Math.floor(ps.length / 3), Math.floor(ps.length / 3) + 4).join(' ');
+        if (mid) parts.push(mid.slice(0, 900));
+      }
+      if (!parts.length) continue;
+      try {
+        const r = await askJSON(pLevel(b.title, b.author, parts.map((x, i) => `[${i + 1}] ${x}`).join('\n')), null);
+        let lv = String(r.level || '').toUpperCase().trim();
+        if (!CEFR.includes(lv)) continue;
+        b.cefr = lv; await IDB.put('books', b.id, clone(b)); renderLib();
+      } catch (e) { if (e?.code === 'off' || e?.code === 'not_granted' || e?.code === 'bad_key') break; }
+    }
+  } finally { rating = false; }
+}
 function renderLib() {
   $('#loadingLib').hidden = true;
   const box = $('#books'); box.replaceChildren();
@@ -521,7 +557,8 @@ function renderLib() {
     const pct = Math.round(b.pct || 0);
     box.append(h('article', { class: 'book' }, [
       h('button', { class: 'cover', style: `--cv:${bg};--ct:${fg}`, onclick: () => openBook(b.id) }, [
-        h('span', { class: 'ct', text: b.title }), h('span', { class: 'rule' }), h('span', { class: 'ca', text: b.author || '' })]),
+        h('span', { class: 'ct', text: b.title }), h('span', { class: 'rule' }), h('span', { class: 'ca', text: b.author || '' }),
+        b.cefr ? h('span', { class: 'cefr', title: t('lvlTitle'), text: b.cefr }) : null]),
       h('div', { class: 'binfo' }, [
         h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })), h('span', { class: 'pct', text: pct + '%' }),
         h('button', { class: 'more', 'aria-label': t('del'), title: t('del'), text: '×', onclick: () => confirmSheet(t('delBook', b.title), t('del'), () => deleteBook(b)) })])
@@ -629,6 +666,7 @@ async function saveBook(book) {
   if (!chunks.length) { toast(t('noText')); return; }
   const id = uid();
   const meta = { id, title: book.title.slice(0, 200), author: book.author.slice(0, 120), n: chunks.length, toc: toc.slice(0, 600), words, pos: { c: 0, p: 0 }, pct: 0, added: Date.now(), opened: 0 };
+  if (/^(A1|A2|B1|B2|C1|C2)$/.test(book.cefr || '')) meta.cefr = book.cefr;
   try {
     for (let i = 0; i < chunks.length; i++) await IDB.put('chunks', id + '_' + i, { t: chunks[i] });
     await IDB.put('books', id, meta);
@@ -636,6 +674,7 @@ async function saveBook(book) {
   /* same book read before (on another device or before a re-upload): restore progress */
   try { const p = await Store.get('prog', bookKey(meta)); if (p?.pos) Object.assign(meta, { pos: p.pos, pct: p.pct || 0 }); } catch {}
   books.push(meta); renderLib(); toast(t('added'));
+  rateBooks();
 }
 
 /* ============ reader ============ */
@@ -924,7 +963,8 @@ function cardSheet(info = {}) {
   ]), true);
   if (!info.word && !old) wIn.focus();
 }
-const lvlCard = c => (c.ivl || 0) >= 21 ? 2 : 1;
+/* 1 = weak (new or forgotten), 2 = medium, 3 = known well (holds for 3+ weeks) */
+const lvlCard = c => (c.ivl || 0) >= 21 ? 3 : (c.reps || 0) > 0 ? 2 : 1;
 function indexKnown() {
   known.clear();
   for (const c of cards) {
@@ -933,7 +973,7 @@ function indexKnown() {
     for (const f of forms) known.set(f, Math.max(known.get(f) || 0, l));
   }
 }
-function markKnown() { $$('#page .w').forEach(w => { const l = lvlOf(w.textContent); w.classList.toggle('l1', l === 1); w.classList.toggle('l2', l === 2); }); }
+function markKnown() { $$('#page .w').forEach(w => { const l = lvlOf(w.textContent); for (const n of [1, 2, 3]) w.classList.toggle('l' + n, l === n); }); }
 async function removeCard(c) {
   try { await Store.del('cards', c.id); cards = cards.filter(x => x.id !== c.id); indexKnown(); markKnown(); renderCards(); renderBadge(); } catch (e) { saveFail(e); }
 }
@@ -941,14 +981,19 @@ async function removeCard(c) {
 /* ============ cards list + review ============ */
 const isDue = c => (c.due || 0) <= Date.now();
 function renderBadge() { const n = cards.filter(isDue).length; $('#badge').hidden = !n; $('#badge').textContent = n > 99 ? '99+' : n; }
+let lvlFilter = 0;
 function renderCards() {
   const due = cards.filter(isDue).length;
   $('#dueN').textContent = due; $('#totN').textContent = cards.length;
   $('#startRev').disabled = !due;
   $('#startRev').textContent = due ? t('review') : t('nothingDue');
   const q = $('#cSearch').value.trim().toLowerCase();
-  const list = cards.filter(c => !q || c.word.toLowerCase().includes(q) || (c.tr || '').toLowerCase().includes(q))
-    .sort((a, b) => (b.created || 0) - (a.created || 0));
+  const counts = [0, 0, 0, 0]; cards.forEach(c => counts[lvlCard(c)]++);
+  $('#lvlChips').replaceChildren(...[[0, t('all'), cards.length], [1, t('weak'), counts[1]], [2, t('medium'), counts[2]], [3, t('strong'), counts[3]]].map(([n, label, k]) =>
+    h('button', { class: 'chip' + (lvlFilter === n ? ' on' : ''), type: 'button', onclick: () => { lvlFilter = n; renderCards(); } },
+      [n ? h('span', { class: 'lvl l' + n }) : null, label, h('span', { class: 'cnt', text: k })])));
+  const list = cards.filter(c => (!q || c.word.toLowerCase().includes(q) || (c.tr || '').toLowerCase().includes(q)) && (!lvlFilter || lvlCard(c) === lvlFilter))
+    .sort((a, b) => lvlCard(a) - lvlCard(b) || (a.due || 0) - (b.due || 0));
   $('#noCards').hidden = cards.length > 0;
   $('#cardList').replaceChildren(...list.map(c => {
     const d = Math.ceil(((c.due || 0) - Date.now()) / DAY);
@@ -969,7 +1014,7 @@ $('#startRev').onclick = () => {
   if (!RV.q.length) return;
   reveal($('#review'), 'enter'); document.body.style.overflow = 'hidden'; showCard();
 };
-function closeReview() { renderCards(); renderBadge(); conceal($('#review'), 220, () => { document.body.style.overflow = ''; }); }
+function closeReview() { indexKnown(); renderCards(); renderBadge(); conceal($('#review'), 220, () => { document.body.style.overflow = ''; }); }
 $('#revClose').onclick = closeReview;
 function showCard() {
   const box = $('#revBody'); RV.flipped = false;
@@ -1030,6 +1075,7 @@ document.addEventListener('keydown', e => {
   try { cards = (await Store.all('cards')) || []; } catch { cards = []; }
   indexKnown(); renderLib(); renderBadge();
   Store.migrate();
+  setTimeout(rateBooks, 1500);
   if (!books.length && !lsGet('lz-sample')) {
     try {
       const r = await fetch('books/zarathustra.json');
