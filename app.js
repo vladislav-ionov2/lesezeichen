@@ -339,16 +339,24 @@ function pickVoice() {
   if (S.voice) { const v = vs.find(x => x.voiceURI === S.voice); if (v) return v; }
   if (vs[0] && vScore(vs[0]) > 0) return vs[0];
   if (isLinux) return 'claude';
-  return vs[0] || 'claude';
+  return vs[0] || null;          // null: let the device pick its own German voice (iPhone often lists none at first)
+}
+const hasSS = () => { try { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function'; } catch { return false; } };
+function speakBrowser(text, v) {
+  const ss = speechSynthesis;
+  if (ss.speaking || ss.pending) ss.cancel();   // cancelling when idle makes iOS Safari drop the next phrase
+  const u = new SpeechSynthesisUtterance(text);
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'de-DE';
+  u.rate = .92;
+  ss.resume();
+  ss.speak(u);
 }
 async function speak(text) {
   const v = pickVoice();
-  if (v !== 'claude') {
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = .92; speechSynthesis.speak(u); return; } catch {}
-  }
+  if (v !== 'claude' && hasSS()) { try { speakBrowser(text, v); return; } catch {} }
   if (TTS === undefined) TTS = window.claude?.use ? await claude.use('tts') : null;
-  if (TTS) TTS.speak(text, { language: 'de' }).catch(() => {});
-  else { const vs = deVoices(); if (vs[0]) { const u = new SpeechSynthesisUtterance(text); u.voice = vs[0]; u.lang = vs[0].lang; speechSynthesis.speak(u); } else toast(t('noVoice')); }
+  if (TTS) { TTS.speak(text, { language: 'de' }).catch(() => { if (hasSS()) speakBrowser(text, deVoices()[0] || null); }); return; }
+  if (hasSS()) speakBrowser(text, deVoices()[0] || null); else toast(t('noVoice'));
 }
 function renderVoices() {
   const sel = $('#voiceSel'); const vs = deVoices();
