@@ -269,3 +269,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 #reader.hybrid #pageBar .lock{display:grid}
 .lock svg{width:17px;height:17px}.lock .l-open{display:none}
 .lock.open{color:var(--blue)}.lock.open .l-open{display:block}.lock.open .l-shut{display:none}
+
+/* poems: one line per paragraph, no indent, no stretching */
+#page.verse p{text-indent:0!important;text-align:left!important;margin:0 0 .15em!important;hyphens:manual}
+#page.verse h2{margin-top:1.2em}

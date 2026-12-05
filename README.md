@@ -10,7 +10,7 @@ A small reader for German books that I built for my own use. I wanted to read re
 
 ## What it does
 
-- **Your own books.** Upload EPUB (without DRM) or plain-text files. *Also sprach Zarathustra* is included so there is something to read right away.
+- **Your own books.** Upload EPUB (without DRM) or plain-text files. Two public-domain classics are included so there is something to read right away: *Der Struwwelpeter* and *Also sprach Zarathustra*.
 - **Three reading modes:** *Auto* (a page about three screens tall: scroll down within it, then turn the page), *Pages only* (swipe, tap the edges or use the arrow keys) and *Scroll only*. Page numbers and the current chapter are always shown.
 - **Tap a word** to see its dictionary form, part of speech, pronunciation (IPA), difficulty level (A1–C2) and translation. Lookups use an offline dictionary, so they are instant, free and work without internet.
 - **Real German grammar.** Inflected forms are traced back to the dictionary form: *Träumen* → *der Traum*, *ging* → *gehen*. Separable verbs are put back together from the sentence: in *„Er fing an zu weinen“*, tapping *fing* gives *anfangen*. Compound nouns are split when the whole word is missing: *Haustür* → *Haus + Tür*.
@@ -75,5 +75,6 @@ This is a personal project. I came up with the idea and the feature list, made t
 - German–Ukrainian dictionary: [Linguisto](https://sourceforge.net/projects/linguisto-de-uk/) by Volodymyr Vlad, Creative Commons Attribution.
 - Word difficulty: estimated from the German frequency data of [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0).
 - Word forms: derived from the lemma data of [simplemma](https://github.com/adbar/simplemma) (MIT).
+- Built-in book: Heinrich Hoffmann, *Der Struwwelpeter* (1845), public domain, text from [Wikisource](https://de.wikisource.org/wiki/Der_Struwwelpeter) via the Biblyx edition (text only; Biblyx claims no copyright in it), converted to `books/struwwelpeter.json`.
 - Built-in book: Friedrich Nietzsche, *Also sprach Zarathustra* (1883–1885), public domain, text from [Project Gutenberg #7205](https://www.gutenberg.org/ebooks/7205).
 - [JSZip](https://stuk.github.io/jszip/) (MIT), loaded from cdnjs.

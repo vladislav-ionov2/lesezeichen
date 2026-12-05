@@ -52,7 +52,7 @@ const T = {
     trSent: 'Перевести предложение', addCard: 'В карточки', inCards: 'Уже в карточках', listen: 'Слушать',
     askAI: 'Уточнить у ИИ', aiLabel: 'ИИ, с учётом контекста', dictSrc: 'Словарь', notInDict: 'Этого слова нет в словаре.',
     aiOff: 'ИИ недоступен. Откройте приложение в Claude или добавьте бесплатный ключ Gemini в настройках.', badKey: 'Ключ Gemini не подошёл. Проверьте его в настройках.',
-    aiL: 'ИИ для предложений и примеров', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Ключ Gemini API', getKey: 'Получить бесплатный ключ', gNote: 'Ключ хранится только на этом устройстве и отправляется только в Google. На бесплатном тарифе Google может использовать запросы для улучшения своих моделей. Внутри Claude работает только ИИ Claude.', sampleCred: 'Встроенная книга: Фридрих Ницше, «Also sprach Zarathustra» (1883–1885), текст из Project Gutenberg (№ 7205), общественное достояние.',
+    aiL: 'ИИ для предложений и примеров', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Ключ Gemini API', getKey: 'Получить бесплатный ключ', gNote: 'Ключ хранится только на этом устройстве и отправляется только в Google. На бесплатном тарифе Google может использовать запросы для улучшения своих моделей. Внутри Claude работает только ИИ Claude.', sampleCred: 'Встроенные книги: Генрих Гофман, «Der Struwwelpeter» (1845, текст из Wikisource) и Фридрих Ницше, «Also sprach Zarathustra» (1883–1885), текст из Project Gutenberg (№ 7205), общественное достояние.',
     aiBusy: 'Слишком много запросов. Подождите минуту и попробуйте снова.', aiErr: 'Не получилось получить ответ ИИ.',
     retry: 'Ещё раз', loading: 'Перевожу…', chooseEx: 'Пример для карточки', fromBook: 'Из книги',
     aiEx: 'Примеры от ИИ', moreAi: 'Ещё примеры от ИИ', save: 'Сохранить карточку', saved: 'Карточка сохранена', trLabel: 'Перевод',
@@ -103,7 +103,7 @@ const T = {
     trSent: 'Translate sentence', addCard: 'Add to cards', inCards: 'Already in cards', listen: 'Listen',
     askAI: 'Ask the AI', aiLabel: 'AI, in context', dictSrc: 'Dictionary', notInDict: 'This word is not in the dictionary.',
     aiOff: 'AI is unavailable. Open the app in Claude, or add a free Gemini key in Settings.', badKey: 'The Gemini key did not work. Check it in Settings.',
-    aiL: 'AI for sentences and examples', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Gemini API key', getKey: 'Get a free key', gNote: 'The key stays on this device and is sent only to Google. On the free tier Google may use requests to improve its models. Inside Claude, only Claude’s AI works.', sampleCred: 'Built-in book: Friedrich Nietzsche, “Also sprach Zarathustra” (1883–1885), text from Project Gutenberg (#7205), public domain.',
+    aiL: 'AI for sentences and examples', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Gemini API key', getKey: 'Get a free key', gNote: 'The key stays on this device and is sent only to Google. On the free tier Google may use requests to improve its models. Inside Claude, only Claude’s AI works.', sampleCred: 'Built-in books: Heinrich Hoffmann, “Der Struwwelpeter” (1845, text from Wikisource) and Friedrich Nietzsche, “Also sprach Zarathustra” (1883–1885), text from Project Gutenberg (#7205), public domain.',
     aiBusy: 'Too many requests. Wait a minute and try again.', aiErr: 'Could not get an AI answer.',
     retry: 'Try again', loading: 'Translating…', chooseEx: 'Example for the card', fromBook: 'From the book',
     aiEx: 'AI examples', moreAi: 'More AI examples', save: 'Save card', saved: 'Card saved', trLabel: 'Translation',
@@ -154,7 +154,7 @@ const T = {
     trSent: 'Перекласти речення', addCard: 'До карток', inCards: 'Уже в картках', listen: 'Слухати',
     askAI: 'Уточнити в ШІ', aiLabel: 'ШІ, з урахуванням контексту', dictSrc: 'Словник', notInDict: 'Цього слова немає в словнику.',
     aiOff: 'ШІ недоступний. Відкрийте застосунок у Claude або додайте безкоштовний ключ Gemini в налаштуваннях.', badKey: 'Ключ Gemini не підійшов. Перевірте його в налаштуваннях.',
-    aiL: 'ШІ для речень і прикладів', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Ключ Gemini API', getKey: 'Отримати безкоштовний ключ', gNote: 'Ключ зберігається лише на цьому пристрої й надсилається лише до Google. На безкоштовному тарифі Google може використовувати запити для покращення своїх моделей. Усередині Claude працює лише ШІ Claude.', sampleCred: 'Вбудована книжка: Фрідріх Ніцше, «Also sprach Zarathustra» (1883–1885), текст із Project Gutenberg (№ 7205), суспільне надбання.',
+    aiL: 'ШІ для речень і прикладів', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Ключ Gemini API', getKey: 'Отримати безкоштовний ключ', gNote: 'Ключ зберігається лише на цьому пристрої й надсилається лише до Google. На безкоштовному тарифі Google може використовувати запити для покращення своїх моделей. Усередині Claude працює лише ШІ Claude.', sampleCred: 'Вбудовані книжки: Генріх Гофман, «Der Struwwelpeter» (1845, текст із Wikisource) і Фрідріх Ніцше, «Also sprach Zarathustra» (1883–1885), текст із Project Gutenberg (№ 7205), суспільне надбання.',
     aiBusy: 'Забагато запитів. Зачекайте хвилину й спробуйте знову.', aiErr: 'Не вдалося отримати відповідь ШІ.',
     retry: 'Ще раз', loading: 'Перекладаю…', chooseEx: 'Приклад для картки', fromBook: 'З книжки',
     aiEx: 'Приклади від ШІ', moreAi: 'Ще приклади від ШІ', save: 'Зберегти картку', saved: 'Картку збережено', trLabel: 'Переклад',
@@ -775,6 +775,7 @@ async function saveBook(book) {
   const meta = { id, title: book.title.slice(0, 200), author: book.author.slice(0, 120), n: chunks.length, toc: toc.slice(0, 600), words, pos: { c: 0, p: 0 }, pct: 0, added: Date.now(), opened: 0 };
   if (/^(A1|A2|B1|B2|C1|C2)$/.test(book.cefr || '')) meta.cefr = book.cefr;
   if (shelves().some(x => x.id === 'want')) meta.shelf = 'want';
+  if (book.verse === true) meta.verse = true;
   try {
     for (let i = 0; i < chunks.length; i++) await IDB.put('chunks', id + '_' + i, { t: chunks[i] });
     await IDB.put('books', id, meta);
@@ -818,6 +819,7 @@ async function loadChunk(c, p = 0) {
   try { d = await IDB.get('chunks', R.book.id + '_' + c); } catch {}
   if (!d) { page.replaceChildren(h('p', { class: 'err', text: t('chunkErr') }), h('button', { class: 'btn', text: t('retry'), onclick: () => loadChunk(c, p) })); return; }
   R.c = c;
+  page.classList.toggle('verse', !!R.book.verse);
   const frag = document.createDocumentFragment();
   if (c > 0) frag.append(h('div', { class: 'pnav' }, h('button', { class: 'btn', text: '↑ ' + t('prev'), onclick: () => loadChunk(c - 1, 1e9) })));
   R.paras = d.t.split('\n').map((s, i) => {
@@ -875,7 +877,13 @@ function settleScroll(toBottom) {
   for (const ms of [80, 200, 400]) setTimeout(() => { if (!P.touching && Date.now() <= P.settleUntil + 20) put(); }, ms);
 }
 function pageOfPara(i) { return P.starts[Math.max(0, i)] || 0; }
-function paraOfPage(pg) { let lo = 0, hi = P.starts.length - 1, r = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (P.starts[m] <= pg) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+/* the paragraph at the top of page pg: the first one that starts there, or the one carried over from the page before */
+function paraOfPage(pg) {
+  let lo = 0, hi = P.starts.length - 1, r = P.starts.length;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (P.starts[m] >= pg) { r = m; hi = m - 1; } else lo = m + 1; }
+  if (r < P.starts.length && P.starts[r] === pg) return r;
+  return Math.max(0, r - 1);
+}
 function goPage(i, animate = true, toBottom = false) {
   if (i < 0) { if (R.c > 0) { P.toBottom = toBottom; loadChunk(R.c - 1, 'last'); } else goPage(0); return; }
   if (i >= P.n) { if (R.c < R.book.n - 1) loadChunk(R.c + 1, 0); else goPage(P.n - 1); return; }
@@ -1466,10 +1474,14 @@ async function restoreBackup(data) {
   indexKnown(); renderLib(); renderBadge(); renderBackup();
   Store.migrate();
   setTimeout(rateBooks, 1500);
-  if (!books.length && !lsGet('lz-sample')) {
+  /* built-in public-domain books: each is added once per device (a deleted one does not come back) */
+  for (const [file, flag] of [['books/struwwelpeter.json', 'lz-bk-struwwelpeter'], ['books/zarathustra.json', 'lz-sample']]) {
+    if (lsGet(flag)) continue;
     try {
-      const r = await fetch('books/zarathustra.json');
-      if (r.ok) { lsSet('lz-sample', '1'); await saveBook(await r.json()); }
+      const r = await fetch(file); if (!r.ok) continue;
+      const bk = await r.json(); lsSet(flag, '1');
+      if (books.some(x => x.title === bk.title && x.author === bk.author)) continue;
+      await saveBook(bk);
     } catch {}
   }
 })();
