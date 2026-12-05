@@ -849,7 +849,7 @@ function setMode() {
 }
 function layoutPages() {
   const W = clip.clientWidth, H = Math.round((scroller.clientHeight - 34) * (P.hy ? (+S.autoLen || 3) : 1));   // auto mode: a page is a bit taller than the screen
-  const G = Math.round(Math.max(14, Math.min(36, W * .04)));
+  const G = Math.round(Math.max(30, Math.min(40, W * .05)));   // margins hold the page-turn strips
   page.style.setProperty('--pw', (W - 2 * G) + 'px'); page.style.setProperty('--gap', (2 * G) + 'px');
   page.style.setProperty('--ph', H + 'px'); page.style.setProperty('--g', G + 'px');
   P.w = W;
@@ -863,6 +863,14 @@ function layoutPages() {
   const byRect = rs.length ? Math.floor((rs[rs.length - 1].left - left + 2) / W) + 1 : 1;
   P.n = Math.max(1, byRect, Math.round(page.scrollWidth / W));
 }
+/* iPhone keeps scrolling by inertia after a flick; switch scrolling off for a moment so the new page really starts at the top */
+function settleScroll(toBottom) {
+  const put = () => { clip.scrollTop = toBottom ? clip.scrollHeight : 0; };
+  clip.style.overflowY = 'hidden'; put();
+  requestAnimationFrame(() => { put(); clip.style.overflowY = ''; put(); });
+  P.settleUntil = Date.now() + 450;
+  for (const ms of [80, 200, 400]) setTimeout(() => { if (!P.touching && Date.now() <= P.settleUntil + 20) put(); }, ms);
+}
 function pageOfPara(i) { return P.starts[Math.max(0, i)] || 0; }
 function paraOfPage(pg) { let lo = 0, hi = P.starts.length - 1, r = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (P.starts[m] <= pg) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
 function goPage(i, animate = true, toBottom = false) {
@@ -871,7 +879,7 @@ function goPage(i, animate = true, toBottom = false) {
   P.i = i;
   page.style.transition = animate && !reduced() ? 'transform .42s cubic-bezier(.22,.8,.25,1)' : 'none';
   page.style.transform = `translateX(${-i * P.w}px)`;
-  if (P.hy) { const tb = toBottom || P.toBottom; P.toBottom = false; clip.scrollTop = tb ? clip.scrollHeight : 0; }
+  if (P.hy) { const tb = toBottom || P.toBottom; P.toBottom = false; settleScroll(tb); }
   R.p = paraOfPage(i);
   pageInfo();
   clearTimeout(R.saveT); R.saveT = setTimeout(savePos, 1500);
@@ -939,10 +947,12 @@ document.addEventListener('keydown', e => {
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); goPage(P.i - 1); }
 });
 clip.addEventListener('touchstart', e => {
+  P.touching = true; P.settleUntil = 0;
   if (!P.hy || e.touches.length !== 1) { P.pull = null; return; }
   P.pull = { y: e.touches[0].clientY, x: e.touches[0].clientX, bottom: clip.scrollTop + clip.clientHeight >= clip.scrollHeight - 2, top: clip.scrollTop <= 1 };
 }, { passive: true });
 clip.addEventListener('touchend', e => {
+  P.touching = false;
   const pl = P.pull; P.pull = null; if (!pl || P.drag?.moving) return;
   const t0 = e.changedTouches[0], dy = t0.clientY - pl.y, dx = t0.clientX - pl.x;
   if (Math.abs(dx) > Math.abs(dy)) return;
@@ -1010,6 +1020,8 @@ page.addEventListener('click', e => {
   }
 });
 $('#rMode').onclick = () => { S.mode = { auto: 'pages', pages: 'scroll', scroll: 'auto' }[S.mode] || 'auto'; saveSettings(); setMode(); toast(t('modeL') + ': ' + t(MODE_KEY[S.mode])); };
+$('#zoneL').onclick = () => goPage(P.i - 1);
+$('#zoneR').onclick = () => goPage(P.i + 1);
 $('#pgPrev').onclick = () => goPage(P.i - 1);
 $('#pgNext').onclick = () => goPage(P.i + 1);
 const SENT_RE = /[^.!?…]+(?:[.!?…]+["»«“”'’)]*|$)\s*/g;

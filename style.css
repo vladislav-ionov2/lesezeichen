@@ -256,3 +256,10 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 .shlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .shrow{display:flex;gap:8px;align-items:center}
 .cardacts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.cardacts .btn{flex:1 1 150px}
+
+/* page-turn strips on the left and right margins (page modes only) */
+.zone{display:none}
+#reader.paged .zone{display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:34px;width:28px;z-index:2;border:0;padding:0;background:none;color:var(--mute);cursor:pointer;opacity:.45;transition:opacity .2s,background .2s}
+#reader.paged #zoneL{left:max(0px,calc(50% - 380px))}#reader.paged #zoneR{right:max(0px,calc(50% - 380px))}
+.zone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.zone:hover,.zone:active{opacity:1;background:color-mix(in srgb,var(--ink) 6%,transparent)}
