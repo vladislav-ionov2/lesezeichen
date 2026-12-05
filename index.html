@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Onest:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -64,7 +64,6 @@
         <h1 data-i="cards">Cards</h1>
       </div>
     </header>
-    <div id="bkNag" class="nag" hidden><span data-i="bkNag">You have not saved a backup for a while.</span><button id="bkGo" class="btn" type="button" data-i="bkGo">Back up</button></div>
     <div class="deck">
       <div class="stat"><b id="dueN">0</b><span data-i="due">Due</span></div>
       <div class="stat"><b id="totN">0</b><span data-i="total">Total</span></div>
@@ -90,7 +89,7 @@
       <div class="row col"><span data-i="fontL">Reading font</span>
         <div id="fontBox"></div></div>
       <div class="row"><span data-i="spacing">Line spacing</span>
-        <div class="seg" id="segLh"><button data-v="1.25">1.25</button><button data-v="1.35">1.35</button><button data-v="1.6">1.6</button><button data-v="1.8">1.8</button></div></div>
+        <div class="seg" id="segLh"><button data-v="1.5">1.5</button><button data-v="1.7">1.7</button><button data-v="1.9">1.9</button></div></div>
       <div class="row"><span data-i="hlL">Highlight words from my cards</span>
         <div class="seg" id="segHl"><button data-v="1" data-i="on">On</button><button data-v="0" data-i="off">Off</button></div></div>
       <div class="row col"><span data-i="voice">Voice</span>
@@ -102,10 +101,6 @@
         <a class="tip" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i="getKey">Get a free key</a>
         <p class="tip" data-i="gNote">The key stays on this device and is sent only to Google. On the free tier Google may use requests to improve its models. Inside Claude, only Claude’s AI works.</p></div>
       <div class="note"><b data-i="dictL">Offline dictionary</b><p id="dictNote"></p><p id="dictCred" class="tip"></p><p class="tip" data-i="sampleCred">Built-in book: Friedrich Nietzsche, “Also sprach Zarathustra” (1883–1885), text from Project Gutenberg (#7205), public domain.</p></div>
-      <div class="note bk" id="backup"><b data-i="bkTitle">Backup</b><p data-i="bkText"></p><p id="bkLast" class="tip"></p>
-        <label class="chk"><input type="checkbox" id="bkBooks" checked> <span data-i="bkWithBooks">Include books</span></label>
-        <div class="acts"><button id="bkMake" class="btn primary" type="button" data-i="bkMake">Save a backup</button>
-          <label class="btn"><span data-i="bkLoad">Restore from file</span><input id="bkFile" type="file" accept=".json,application/json" hidden></label></div></div>
       <div class="note"><b data-i="storage">Where your data is kept</b><p id="storeNote"></p><p id="usage"></p><p data-i="privacy">Only a word or sentence you ask the AI about is sent to it.</p></div>
     </div>
   </section>
@@ -122,7 +117,6 @@
   <header class="rbar">
     <button id="rBack" class="ico" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="rt"><b id="rTitle"></b><small id="rPct"></small></div>
-    <button id="rMode" class="ico" aria-label="Reading mode"><svg class="m-auto" viewBox="0 0 24 24"><path d="M5 4h14v11H5z"/><path d="M9 19l3 2 3-2"/></svg><svg class="m-pages" viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg><svg class="m-scroll" viewBox="0 0 24 24"><path d="M12 4v16M8 16l4 4 4-4M8 8l4-4 4 4"/></svg></button>
     <button id="rToc" class="ico" aria-label="Contents"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
     <button id="rAa" class="ico aa" aria-label="Text">Aa</button>
     <div class="prog"><i id="rProg"></i></div>
@@ -143,6 +137,6 @@
 <div id="sheet" role="dialog" aria-modal="false" hidden><div class="grip"></div><div id="sheetIn"></div></div>
 <div id="toast" role="status" hidden></div>
 
-<script src="app.js?v=18"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

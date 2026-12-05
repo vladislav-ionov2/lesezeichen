@@ -230,23 +230,9 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 #pageBar{display:none}
 #reader.paged #scroller{overflow:hidden;display:flex;flex-direction:column}
 #reader.paged #clip{flex:1;width:100%;max-width:760px;margin:0 auto;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:text;-webkit-user-select:text}
-#reader.paged #page{max-width:none;margin:0;height:var(--ph);padding:12px var(--g) 0;columns:var(--pw) auto;column-gap:var(--gap);column-fill:auto;will-change:transform}
+#reader.paged #page{max-width:none;margin:0;height:var(--ph);padding:22px var(--g) 0;columns:var(--pw) auto;column-gap:var(--gap);column-fill:auto;will-change:transform}
 #reader.paged #page .pnav{display:none}
-#reader.paged #page p{orphans:2;widows:2;margin-bottom:.35em}
-#reader.paged #page.just p{margin-bottom:0}
-#reader.paged #page h2{font-size:1.25em;margin:.6em 0 .5em}
-#reader.paged #page h2{break-after:avoid}
-#reader.paged #pageBar{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;padding-bottom:var(--sab);color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+#reader.paged #page p{orphans:2;widows:2}
+#reader.paged #page h2{break-after:avoid;margin-top:.4em}
+#reader.paged #pageBar{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;padding-bottom:var(--sab);color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 #pageBar .ico{width:40px;height:40px}
-
-/* ---- backup ---- */
-.chk{display:flex;align-items:center;gap:10px;margin:10px 0 0;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--blue)}
-.bk .acts{margin-top:8px}.bk .acts .btn{flex:1 1 160px}
-.nag{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;border-radius:14px;background:color-mix(in srgb,var(--hl) 35%,var(--bg));border:1px solid color-mix(in srgb,var(--hl) 70%,var(--line))}
-.nag span{flex:1 1 200px}
-
-/* reader mode button shows the mode you would switch to */
-#rMode svg{display:none}
-#rMode[data-mode=auto] .m-auto,#rMode[data-mode=pages] .m-pages,#rMode[data-mode=scroll] .m-scroll{display:block}
-#reader.hybrid #clip{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#reader.hybrid #page{padding-bottom:28px}
