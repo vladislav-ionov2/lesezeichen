@@ -442,8 +442,8 @@ function conceal(el, ms = 200, done) {
 }
 function openSheet(nodes, modal = false) {
   $('#sheetIn').replaceChildren(...nn([].concat(nodes)));
-  reveal($('#sheet'), 'in');
-  if (modal) reveal($('#scrim'), 'in'); else conceal($('#scrim'), 160);
+  reveal($('#sheet'), 'enter');
+  if (modal) reveal($('#scrim'), 'enter'); else conceal($('#scrim'), 160);
   $('#sheet').setAttribute('aria-modal', String(modal)); $('#sheet').scrollTop = 0;
 }
 function closeSheet() { conceal($('#sheet'), 180); conceal($('#scrim'), 160); $$('#page .w.on').forEach(x => x.classList.remove('on')); }
@@ -496,17 +496,15 @@ const VIEWS = ['lib', 'cards', 'set'];
 let curView = 'lib';
 function show(v) {
   const dir = Math.sign(VIEWS.indexOf(v) - VIEWS.indexOf(curView)); curView = v;
-  const swap = () => { for (const k of VIEWS) $('#v-' + k).hidden = k !== v; scrollTo(0, 0); };
-  if (dir && !reduced() && document.startViewTransition) {
-    document.documentElement.dataset.dir = dir > 0 ? 'fwd' : 'back';
-    document.startViewTransition(swap);
-  } else { swap(); if (dir && !reduced()) play($('#v-' + v), 'in'); }
+  for (const k of VIEWS) $('#v-' + k).hidden = k !== v;
+  scrollTo(0, 0);
+  if (dir && !reduced()) play($('#v-' + v), 'enter');
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'cards') renderCards();
   if (v === 'set') { renderUsage(); renderVoices(); }
   scrollTo(0, 0);
 }
-$$('#nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+$$('#nav button').forEach(b => b.onclick = () => { b.blur(); show(b.dataset.v); });
 
 /* ============ library ============ */
 let books = [], cards = [];
@@ -646,7 +644,7 @@ const scroller = $('#scroller'), page = $('#page');
 async function openBook(id) {
   const b = books.find(x => x.id === id); if (!b) return;
   R.book = b; $('#rTitle').textContent = b.title;
-  reveal($('#reader'), 'in'); document.body.style.overflow = 'hidden';
+  reveal($('#reader'), 'enter'); document.body.style.overflow = 'hidden';
   try { const p = await Store.get('prog', bookKey(b)); if (p?.pos && (p.at || 0) > (b.at || 0)) Object.assign(b, { pos: p.pos, pct: p.pct, at: p.at }); } catch {}
   await loadChunk(b.pos?.c || 0, b.pos?.p || 0);
   b.opened = Date.now(); savePos(true);
@@ -969,7 +967,7 @@ const RV = { q: [], done: 0, flipped: false };
 $('#startRev').onclick = () => {
   RV.q = cards.filter(isDue).sort((a, b) => a.due - b.due).slice(0, 50); RV.done = 0;
   if (!RV.q.length) return;
-  reveal($('#review'), 'in'); document.body.style.overflow = 'hidden'; showCard();
+  reveal($('#review'), 'enter'); document.body.style.overflow = 'hidden'; showCard();
 };
 function closeReview() { renderCards(); renderBadge(); conceal($('#review'), 220, () => { document.body.style.overflow = ''; }); }
 $('#revClose').onclick = closeReview;
@@ -995,11 +993,11 @@ function showCard() {
     h('button', { class: 'btn g' + g, text: t(k), onclick: () => grade(g) })));
   const flip = () => {
     if (RV.flipped) return;
-    RV.flipped = true; flipper.classList.add('flipped'); if (!reduced()) play(card, 'lift'); showB.parentNode.hidden = true; reveal(grades, 'in');
+    RV.flipped = true; flipper.classList.add('flipped'); if (!reduced()) play(card, 'lift'); showB.parentNode.hidden = true; reveal(grades, 'enter');
   };
   showB.onclick = flip; card.onclick = e => { if (!e.target.closest('button')) flip(); };
   box.replaceChildren(card, h('div', { class: 'grades' }, showB), grades);
-  if (!reduced()) play(card, 'in');
+  if (!reduced()) play(card, 'enter');
 }
 async function grade(g) {
   const c = RV.q.shift(), now = Date.now();

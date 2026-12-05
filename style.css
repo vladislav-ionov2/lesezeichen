@@ -169,34 +169,27 @@ textarea.in{min-height:72px;padding:10px 14px;resize:vertical;font:16px/1.4 var(
 .ipa{color:var(--mute);font:15px var(--ui);margin-left:2px}
 
 /* ---- motion ---- */
-.view.in{animation:viewIn .24s ease-out}
-@keyframes viewIn{from{opacity:0}}
-/* tab switches: the browser cross-fades the two screens and slides them a little; the tab bar stays put */
-#nav{view-transition-name:tabbar}
-::view-transition-old(root){animation:vtOut .2s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(root){animation:vtIn .32s cubic-bezier(.2,.8,.2,1) both}
-html[data-dir=back]::view-transition-old(root){animation-name:vtOutB}
-html[data-dir=back]::view-transition-new(root){animation-name:vtInB}
-@keyframes vtOut{to{opacity:0;transform:translateX(-18px)}}
-@keyframes vtIn{from{opacity:0;transform:translateX(18px)}}
-@keyframes vtOutB{to{opacity:0;transform:translateX(18px)}}
-@keyframes vtInB{from{opacity:0;transform:translateX(-18px)}}
-@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
-#reader.in,#review.in{animation:pageIn .32s cubic-bezier(.2,.7,.2,1)}
+.view.enter{animation:viewIn .26s ease-out}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}}
+/* no system highlight or focus ring when tapping or clicking; the ring stays for keyboard users */
+button,a,label,.cover,.opt{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:focus-visible){outline:none}
+#nav button:focus,#nav button:active{outline:none;background:none}
+#reader.enter,#review.enter{animation:pageIn .32s cubic-bezier(.2,.7,.2,1)}
 #reader.out,#review.out{animation:pageOut .22s ease-in forwards}
 @keyframes pageIn{from{opacity:0;transform:translateY(28px)}}
 @keyframes pageOut{to{opacity:0;transform:translateY(22px)}}
 #sheet{animation:none}
-#sheet.in{animation:up .26s cubic-bezier(.2,.8,.2,1)}
+#sheet.enter{animation:up .26s cubic-bezier(.2,.8,.2,1)}
 #sheet.out{animation:down .18s ease-in forwards}
 @keyframes up{from{transform:translateY(40px);opacity:.3}}
 @keyframes down{to{transform:translateY(60px);opacity:0}}
-#scrim.in{animation:fade .2s}#scrim.out{animation:fade .16s reverse forwards}
+#scrim.enter{animation:fade .2s}#scrim.out{animation:fade .16s reverse forwards}
 @keyframes fade{from{opacity:0}}
-.grades.in{animation:fade .25s}
+.grades.enter{animation:fade .25s}
 /* flip card */
 .card3d{width:100%;max-width:560px;perspective:1400px}
-.card3d.in{animation:cardIn .32s cubic-bezier(.2,.7,.2,1)}
+.card3d.enter{animation:cardIn .32s cubic-bezier(.2,.7,.2,1)}
 .card3d.outL{animation:cardOutL .2s ease-in forwards}.card3d.outR{animation:cardOutR .2s ease-in forwards}
 @keyframes cardIn{from{opacity:0;transform:translateX(48px) scale(.97)}}
 @keyframes cardOutL{to{opacity:0;transform:translateX(-56px) rotate(-3deg)}}
