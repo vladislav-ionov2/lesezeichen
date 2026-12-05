@@ -38,6 +38,7 @@ const T = {
     bkTitle: 'Резервная копия', bkText: 'Сохраняет карточки, прогресс чтения, настройки и (по желанию) книги в один файл на устройство. Если браузер всё сотрёт, восстановите из этого файла.', bkWithBooks: 'Вместе с книгами', bkMake: 'Сохранить копию', bkLoad: 'Восстановить из файла', bkReady: 'Файл готов: %s МБ', bkSaveFile: 'Сохранить файл', bkPreparing: 'Готовлю копию…', bkLast: 'Последняя копия: %s', bkNever: 'Копий ещё не было.', bkSaved: 'Копия сохранена', bkBad: 'Это не файл копии Lesezeichen.', bkAsk: 'Восстановить из копии от %s? Карточек: %s, книг: %s. Существующие данные объединятся с копией.', bkRestore: 'Восстановить', bkDone: 'Восстановлено: %s карточек, %s книг', bkNag: 'Вы давно не сохраняли резервную копию.', bkGo: 'Сохранить', bkFail: 'Не получилось сохранить файл.',
     toScroll: 'Листать прокруткой', toPages: 'Листать страницами', nowScroll: 'Режим: прокрутка вниз', nowPages: 'Режим: страницы',
     modeAuto: 'Авто', modePages: 'Только страницы', modeScroll: 'Только прокрутка',
+    autoLenL: 'Длина страницы в «Авто» (экранов)',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -86,6 +87,7 @@ const T = {
     bkTitle: 'Backup', bkText: 'Saves your cards, reading progress, settings and (optionally) books into one file on your device. If the browser wipes everything, restore from that file.', bkWithBooks: 'Include books', bkMake: 'Save a backup', bkLoad: 'Restore from file', bkReady: 'File ready: %s MB', bkSaveFile: 'Save file', bkPreparing: 'Preparing the backup…', bkLast: 'Last backup: %s', bkNever: 'No backup yet.', bkSaved: 'Backup saved', bkBad: 'This is not a Lesezeichen backup file.', bkAsk: 'Restore the backup from %s? Cards: %s, books: %s. Your current data will be merged with it.', bkRestore: 'Restore', bkDone: 'Restored: %s cards, %s books', bkNag: 'You have not saved a backup for a while.', bkGo: 'Back up', bkFail: 'Could not save the file.',
     toScroll: 'Switch to scrolling', toPages: 'Switch to pages', nowScroll: 'Mode: scrolling', nowPages: 'Mode: pages',
     modeAuto: 'Auto', modePages: 'Pages only', modeScroll: 'Scroll only',
+    autoLenL: 'Page length in Auto (screens)',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -134,6 +136,7 @@ const T = {
     bkTitle: 'Резервна копія', bkText: 'Зберігає картки, прогрес читання, налаштування і (за бажанням) книжки в один файл на пристрій. Якщо браузер усе зітре, відновіть із цього файлу.', bkWithBooks: 'Разом із книжками', bkMake: 'Зберегти копію', bkLoad: 'Відновити з файлу', bkReady: 'Файл готовий: %s МБ', bkSaveFile: 'Зберегти файл', bkPreparing: 'Готую копію…', bkLast: 'Остання копія: %s', bkNever: 'Копій ще не було.', bkSaved: 'Копію збережено', bkBad: 'Це не файл копії Lesezeichen.', bkAsk: 'Відновити з копії від %s? Карток: %s, книжок: %s. Наявні дані об’єднаються з копією.', bkRestore: 'Відновити', bkDone: 'Відновлено: %s карток, %s книжок', bkNag: 'Ви давно не зберігали резервну копію.', bkGo: 'Зберегти', bkFail: 'Не вдалося зберегти файл.',
     toScroll: 'Гортати прокручуванням', toPages: 'Гортати сторінками', nowScroll: 'Режим: прокручування вниз', nowPages: 'Режим: сторінки',
     modeAuto: 'Авто', modePages: 'Лише сторінки', modeScroll: 'Лише прокручування',
+    autoLenL: 'Довжина сторінки в «Авто» (екранів)',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -176,7 +179,7 @@ const T = {
     pos: { n: 'ім.', v: 'дієслово', adj: 'прикм.', adv: 'присл.', prep: 'прийм.', pron: 'займ.', conj: 'спол.', num: 'числ.', int: 'вигук', art: 'артикль', ptcl: 'частка' }
   }
 };
-let S = { lang: 'en', size: 15, font: 'serif', lh: 1.35, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, mode: 'auto', rf: 'literata', just: true, dense: 0 };
+let S = { lang: 'en', size: 15, font: 'serif', lh: 1.35, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, mode: 'auto', autoLen: 3, rf: 'literata', just: true, dense: 0 };
 const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
 const LNAME = () => ({ en: 'English', ru: 'Russian', uk: 'Ukrainian' })[S.lang] || 'English';
 
@@ -794,7 +797,7 @@ function setMode() {
   if (R.book && !$('#reader').hidden) loadChunk(R.c, R.p);
 }
 function layoutPages() {
-  const W = clip.clientWidth, H = Math.round((scroller.clientHeight - 34) * (P.hy ? 1.6 : 1));   // auto mode: a page is a bit taller than the screen
+  const W = clip.clientWidth, H = Math.round((scroller.clientHeight - 34) * (P.hy ? (+S.autoLen || 3) : 1));   // auto mode: a page is a bit taller than the screen
   const G = Math.round(Math.max(14, Math.min(36, W * .04)));
   page.style.setProperty('--pw', (W - 2 * G) + 'px'); page.style.setProperty('--gap', (2 * G) + 'px');
   page.style.setProperty('--ph', H + 'px'); page.style.setProperty('--g', G + 'px');
@@ -937,6 +940,7 @@ $('#rAa').onclick = () => {
     h('div', { class: 'row col' }, [h('span', { text: t('fontL') }), fontPicker()]),
     h('div', { class: 'row' }, [h('span', { text: t('alignL') }), segOf([[true, t('alignJ')], [false, t('alignL2')]], () => !!S.just, v => { S.just = v; relayout(); })]),
     h('div', { class: 'row col' }, [h('span', { text: t('modeL') }), segOf([['auto', t('modeAuto')], ['pages', t('modePages')], ['scroll', t('modeScroll')]], () => S.mode, v => { S.mode = v; setTimeout(setMode, 0); })]),
+    h('div', { class: 'row' }, [h('span', { text: t('autoLenL') }), segOf([[2, '2×'], [3, '3×'], [5, '5×']], () => +S.autoLen || 3, v => { S.autoLen = v; if (P.hy) setTimeout(setMode, 0); })]),
     h('div', { class: 'row' }, [h('span', { text: t('hlL') }), segOf([[true, t('on')], [false, t('off')]], () => S.hl, v => S.hl = v)])
   ], true);
 };
