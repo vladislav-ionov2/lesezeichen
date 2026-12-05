@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<script>try{document.documentElement.dataset.skin=localStorage.getItem("lz-skin")||"sepia"}catch(e){}</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesezeichen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Onest:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="app">
+
+  <!-- LIBRARY -->
+  <section id="v-lib" class="view">
+    <header class="top">
+      <div>
+        <p class="brand">Lesezeichen</p>
+        <h1 data-i="libTitle">Мои книги</h1>
+        <p class="sub" data-i="libSub">Немецкие книги с переводом в одно касание</p>
+      </div>
+      <label class="btn primary upl">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i="add">Добавить книгу</span>
+        <input id="file" type="file" accept=".epub,.txt,application/epub+zip,text/plain" hidden>
+      </label>
+    </header>
+    <div id="books" class="shelf"></div>
+    <div id="empty" class="empty" hidden>
+      <svg viewBox="0 0 240 150" aria-hidden="true" class="art">
+        <path d="M20 30 Q70 18 120 34 Q170 18 220 30 V128 Q170 116 120 132 Q70 116 20 128Z" class="pg"/>
+        <path d="M120 34V132" class="ln"/>
+        <rect x="36" y="52" width="66" height="7" rx="3" class="tx"/><rect x="36" y="68" width="40" height="7" rx="3" class="tx"/>
+        <rect x="80" y="64" width="30" height="15" rx="4" class="mk"/><rect x="36" y="84" width="58" height="7" rx="3" class="tx"/>
+        <rect x="36" y="100" width="48" height="7" rx="3" class="tx"/>
+        <rect x="136" y="52" width="66" height="7" rx="3" class="tx"/><rect x="136" y="68" width="56" height="7" rx="3" class="tx"/>
+        <rect x="136" y="84" width="62" height="7" rx="3" class="tx"/><rect x="136" y="100" width="36" height="7" rx="3" class="tx"/>
+        <path d="M196 8 V58 L206 50 L216 58 V8Z" class="bm"/>
+      </svg>
+      <h2 data-i="emptyT">Полка пока пустая</h2>
+      <p data-i="emptyD">Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.</p>
+      <a href="https://www.gutenberg.org/browse/languages/de" target="_blank" rel="noopener" data-i="gutenberg">Бесплатные немецкие книги на Project Gutenberg</a>
+    </div>
+    <p id="loadingLib" class="muted center">…</p>
+  </section>
+
+  <!-- CARDS -->
+  <section id="v-cards" class="view" hidden>
+    <header class="top">
+      <div>
+        <p class="brand">Lesezeichen</p>
+        <h1 data-i="cards">Карточки</h1>
+      </div>
+    </header>
+    <div class="deck">
+      <div class="stat"><b id="dueN">0</b><span data-i="due">К повторению</span></div>
+      <div class="stat"><b id="totN">0</b><span data-i="total">Всего</span></div>
+      <button id="startRev" class="btn primary big" data-i="review">Повторить</button>
+    </div>
+    <button id="newCard" class="btn wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="newCard">Новая карточка</span></button>
+    <input id="cSearch" class="in search" type="search" data-ph="search" placeholder="Поиск по карточкам">
+    <ul id="cardList" class="clist"></ul>
+    <p id="noCards" class="muted center" data-i="noCards" hidden>Карточек пока нет. Нажмите на слово в книге и выберите «В карточки».</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-set" class="view" hidden>
+    <header class="top"><div><p class="brand">Lesezeichen</p><h1 data-i="settings">Настройки</h1></div></header>
+    <div class="sets">
+      <div class="row"><span data-i="theme">Тема</span>
+        <div class="seg" id="segSkin"><button data-v="auto" data-i="skAuto">Авто</button><button data-v="light" data-i="skLight">Светлая</button><button data-v="sepia" data-i="skSepia">Песочная</button><button data-v="dark" data-i="skDark">Тёмная</button></div></div>
+      <div class="row"><span data-i="uiLang">Язык приложения и перевода</span>
+        <div class="seg" id="segLang"><button data-v="ru">Русский</button><button data-v="en">English</button></div></div>
+      <div class="row"><span data-i="textSize">Размер текста</span>
+        <div class="seg"><button class="sz" data-d="-1" aria-label="−">A−</button><output id="szOut">20</output><button class="sz" data-d="1" aria-label="+">A+</button></div></div>
+      <div class="row"><span data-i="fontL">Шрифт для чтения</span>
+        <div class="seg" id="segFont"><button data-v="serif" data-i="serif">С засечками</button><button data-v="sans" data-i="sans">Без засечек</button></div></div>
+      <div class="row"><span data-i="spacing">Межстрочный интервал</span>
+        <div class="seg" id="segLh"><button data-v="1.5">1.5</button><button data-v="1.7">1.7</button><button data-v="1.9">1.9</button></div></div>
+      <div class="row"><span data-i="hlL">Подсвечивать слова из карточек</span>
+        <div class="seg" id="segHl"><button data-v="1" data-i="on">Да</button><button data-v="0" data-i="off">Нет</button></div></div>
+      <div class="row col"><span data-i="voice">Голос озвучки</span>
+        <div class="vrow"><select id="voiceSel" class="in"></select><button id="voiceTest" class="btn" data-i="test">Прослушать</button></div>
+        <p id="voiceTip" class="tip"></p></div>
+      <div class="row col"><span data-i="aiL">ИИ для предложений и примеров</span>
+        <div class="seg" id="segAi"><button data-v="auto" data-i="aiAuto">Claude</button><button data-v="gemini" data-i="gemini">Gemini</button></div>
+        <div class="vrow"><input id="gKey" class="in" type="password" autocomplete="off" spellcheck="false" data-ph="gKeyPh" placeholder="Gemini API key"></div>
+        <a class="tip" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i="getKey">Get a free key</a>
+        <p class="tip" data-i="gNote"></p></div>
+      <div class="note"><b data-i="dictL">Офлайн-словарь</b><p id="dictNote"></p><p id="dictCred" class="tip"></p><p class="tip" data-i="sampleCred"></p></div>
+      <div class="note"><b data-i="storage">Хранение</b><p id="storeNote"></p><p id="usage"></p><p data-i="privacy"></p></div>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="lib" class="on"><svg viewBox="0 0 24 24"><path d="M4 5h5v14H4zM10 5h5v14h-5zM16 6l4-1 2 13-4 1z"/></svg><span data-i="lib">Библиотека</span></button>
+  <button data-v="cards"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/></svg><span data-i="cards">Карточки</span><i id="badge" hidden></i></button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span data-i="settings">Настройки</span></button>
+</nav>
+
+<!-- READER -->
+<section id="reader" hidden>
+  <header class="rbar">
+    <button id="rBack" class="ico" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="rt"><b id="rTitle"></b><small id="rPct"></small></div>
+    <button id="rToc" class="ico" aria-label="Contents"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button id="rAa" class="ico aa" aria-label="Text">Aa</button>
+    <div class="prog"><i id="rProg"></i></div>
+  </header>
+  <div id="scroller"><article id="page"></article></div>
+  <button id="selBtn" class="btn primary" hidden data-i="sel">Перевести выделенное</button>
+</section>
+
+<!-- REVIEW -->
+<section id="review" hidden>
+  <header class="rbar"><button id="revClose" class="ico" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="rt"><b data-i="review">Повторить</b><small id="revLeft"></small></div></header>
+  <div id="revBody" class="rev"></div>
+</section>
+
+<div id="scrim" hidden></div>
+<div id="sheet" role="dialog" aria-modal="false" hidden><div class="grip"></div><div id="sheetIn"></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

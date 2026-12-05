@@ -1,0 +1,949 @@
+{
+/* ============ helpers ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function h(tag, attrs, kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'value') e.value = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(kids ?? [])) {
+    if (c == null || c === false) continue;
+    e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
+const nn = a => a.filter(x => x != null && x !== false);
+const DAY = 864e5;
+const WRE = /[A-Za-zÀ-ÖØ-öø-ÿẞ]+(?:[-'’][A-Za-zÀ-ÖØ-öø-ÿẞ]+)*/g;
+const CHUNK = 50000;
+const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+/* ============ i18n ============ */
+const T = {
+  ru: {
+    lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
+    libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
+    emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
+    gutenberg: 'Бесплатные немецкие книги на Project Gutenberg',
+    importing: 'Читаю книгу…', savingP: 'Сохраняю книгу: %s%', badFile: 'Не получилось прочитать файл. Подходят EPUB без защиты (DRM) и TXT.',
+    noText: 'В файле не нашлось текста.', added: 'Книга добавлена', del: 'Удалить', cancel: 'Отмена',
+    delBook: 'Удалить книгу «%s»? Карточки останутся.', toc: 'Оглавление', next: 'Дальше', prev: 'Предыдущая часть',
+    endBook: 'Конец книги', loadingBook: 'Открываю…', chunkErr: 'Не получилось загрузить эту часть книги.',
+    trSent: 'Перевести предложение', addCard: 'В карточки', inCards: 'Уже в карточках', listen: 'Слушать',
+    askAI: 'Уточнить у ИИ', aiLabel: 'ИИ, с учётом контекста', dictSrc: 'Словарь', notInDict: 'Этого слова нет в словаре.',
+    aiOff: 'ИИ недоступен. Откройте приложение в Claude или добавьте бесплатный ключ Gemini в настройках.', badKey: 'Ключ Gemini не подошёл. Проверьте его в настройках.',
+    aiL: 'ИИ для предложений и примеров', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Ключ Gemini API', getKey: 'Получить бесплатный ключ', gNote: 'Ключ хранится только на этом устройстве и отправляется только в Google. На бесплатном тарифе Google может использовать запросы для улучшения своих моделей. Внутри Claude работает только ИИ Claude.', sampleCred: 'Встроенная книга: Фридрих Ницше, «Also sprach Zarathustra» (1883–1885), текст из Project Gutenberg (№ 7205), общественное достояние.',
+    aiBusy: 'Слишком много запросов. Подождите минуту и попробуйте снова.', aiErr: 'Не получилось получить ответ ИИ.',
+    retry: 'Ещё раз', loading: 'Перевожу…', chooseEx: 'Пример для карточки', fromBook: 'Из книги',
+    aiEx: 'Примеры от ИИ', moreAi: 'Ещё примеры от ИИ', save: 'Сохранить карточку', saved: 'Карточка сохранена', trLabel: 'Перевод',
+    wordLabel: 'Немецкое слово', exLoading: 'Подбираю примеры…', noEx: 'Без примера', ownEx: 'Свой пример', ownExPh: 'Впишите своё предложение',
+    ownExTr: 'Перевод примера (необязательно)', due: 'К повторению', total: 'Всего', review: 'Повторить',
+    nothingDue: 'На сегодня всё повторено', show: 'Показать перевод', again: 'Не знаю', good: 'Знаю', easy: 'Легко',
+    newCard: 'Новая карточка', search: 'Поиск по карточкам', needWord: 'Впишите слово и перевод.',
+    noCards: 'Карточек пока нет. Нажмите на слово в книге и выберите «В карточки» или создайте карточку сами.',
+    sessionDone: 'Готово! Повторено карточек:', close: 'Закрыть', uiLang: 'Язык приложения и перевода',
+    textSize: 'Размер текста', fontL: 'Шрифт для чтения', serif: 'С засечками', sans: 'Без засечек',
+    spacing: 'Межстрочный интервал', storage: 'Где хранятся данные', theme: 'Тема',
+    skAuto: 'Авто', skLight: 'Светлая', skSepia: 'Песочная', skDark: 'Тёмная',
+    hlL: 'Подсвечивать слова из карточек', on: 'Да', off: 'Нет', voice: 'Голос озвучки', test: 'Прослушать',
+    vAuto: 'Автоматически (лучший доступный)', vClaude: 'Голос Claude (естественный)',
+    tipIos: 'Совет для iPhone: Настройки → Универсальный доступ → Устн. контент → Голоса → Немецкий → скачайте «Anna (улучшенный)». Потом выберите её здесь.',
+    tipLinux: 'На Linux встроенные голоса браузера звучат роботом. Выберите «Голос Claude» или откройте приложение в Chrome: там есть «Google Deutsch».',
+    tipOther: 'Голоса с пометкой Natural, Enhanced, Premium или Google звучат лучше всего.',
+    dictL: 'Офлайн-словарь', dictOk: 'Установлен: %s слов. Перевод слов мгновенный, бесплатный и работает без интернета.',
+    dictNo: 'Ещё не установлен. Пока слова переводит ИИ.', dictLoading: 'Загружаю словарь…',
+    books: 'Книги хранятся только на этом устройстве, в браузере.',
+    cloud: 'Карточки, настройки и прогресс чтения хранятся в вашем аккаунте Claude и синхронизируются между устройствами. Видите их только вы.',
+    local: 'Карточки тоже пока хранятся только на этом устройстве: облако аккаунта сейчас недоступно.',
+    usage: 'Занято на устройстве: %s МБ', privacy: 'В ИИ уходят только слово или предложение, которые вы сами попросили уточнить.',
+    removeCard: 'Удалить карточку «%s»?', quotaFull: 'Хранилище заполнено. Удалите старую книгу.',
+    sel: 'Перевести выделенное', chapter: 'Глава', today: 'сегодня', inDays: 'через %s дн.', noVoice: 'Не нашлось немецкого голоса.',
+    saveErr: 'Не получилось сохранить. Проверьте интернет.', part: 'часть %s из %s', notFound: 'Не похоже на немецкое слово.',
+    edit: 'Изменить карточку', compound: 'Составное слово: %s', moving: 'Переношу книги на устройство…',
+    pos: { n: 'сущ.', v: 'глагол', adj: 'прил.', adv: 'нареч.', prep: 'предлог', pron: 'местоим.', conj: 'союз', num: 'числ.', int: 'междом.', art: 'артикль', ptcl: 'частица' }
+  },
+  en: {
+    lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
+    libSub: 'German books with one-tap translation', add: 'Add a book',
+    emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
+    gutenberg: 'Free German books on Project Gutenberg',
+    importing: 'Reading the book…', savingP: 'Saving the book: %s%', badFile: 'Could not read this file. DRM-free EPUB and TXT files work.',
+    noText: 'No text found in this file.', added: 'Book added', del: 'Delete', cancel: 'Cancel',
+    delBook: 'Delete “%s”? Your cards stay.', toc: 'Contents', next: 'Next', prev: 'Previous part',
+    endBook: 'The end', loadingBook: 'Opening…', chunkErr: 'Could not load this part of the book.',
+    trSent: 'Translate sentence', addCard: 'Add to cards', inCards: 'Already in cards', listen: 'Listen',
+    askAI: 'Ask the AI', aiLabel: 'AI, in context', dictSrc: 'Dictionary', notInDict: 'This word is not in the dictionary.',
+    aiOff: 'AI is unavailable. Open the app in Claude, or add a free Gemini key in Settings.', badKey: 'The Gemini key did not work. Check it in Settings.',
+    aiL: 'AI for sentences and examples', aiAuto: 'Claude', gemini: 'Gemini', gKeyPh: 'Gemini API key', getKey: 'Get a free key', gNote: 'The key stays on this device and is sent only to Google. On the free tier Google may use requests to improve its models. Inside Claude, only Claude’s AI works.', sampleCred: 'Built-in book: Friedrich Nietzsche, “Also sprach Zarathustra” (1883–1885), text from Project Gutenberg (#7205), public domain.',
+    aiBusy: 'Too many requests. Wait a minute and try again.', aiErr: 'Could not get an AI answer.',
+    retry: 'Try again', loading: 'Translating…', chooseEx: 'Example for the card', fromBook: 'From the book',
+    aiEx: 'AI examples', moreAi: 'More AI examples', save: 'Save card', saved: 'Card saved', trLabel: 'Translation',
+    wordLabel: 'German word', exLoading: 'Finding examples…', noEx: 'No example', ownEx: 'My own example', ownExPh: 'Type your own sentence',
+    ownExTr: 'Example translation (optional)', due: 'Due', total: 'Total', review: 'Review',
+    nothingDue: 'All caught up for today', show: 'Show answer', again: 'Don’t know', good: 'Know', easy: 'Easy',
+    newCard: 'New card', search: 'Search cards', needWord: 'Enter a word and a translation.',
+    noCards: 'No cards yet. Tap a word in a book and choose “Add to cards”, or make one yourself.',
+    sessionDone: 'Done! Cards reviewed:', close: 'Close', uiLang: 'App and translation language',
+    textSize: 'Text size', fontL: 'Reading font', serif: 'Serif', sans: 'Sans',
+    spacing: 'Line spacing', storage: 'Where your data is kept', theme: 'Theme',
+    skAuto: 'Auto', skLight: 'Light', skSepia: 'Sepia', skDark: 'Dark',
+    hlL: 'Highlight words from my cards', on: 'On', off: 'Off', voice: 'Voice', test: 'Listen',
+    vAuto: 'Automatic (best available)', vClaude: 'Claude voice (natural)',
+    tipIos: 'iPhone tip: Settings → Accessibility → Spoken Content → Voices → German → download “Anna (Enhanced)”, then pick it here.',
+    tipLinux: 'Built-in browser voices on Linux sound robotic. Pick “Claude voice”, or open the app in Chrome, which has “Google Deutsch”.',
+    tipOther: 'Voices marked Natural, Enhanced, Premium or Google sound best.',
+    dictL: 'Offline dictionary', dictOk: 'Installed: %s words. Word lookups are instant, free and work offline.',
+    dictNo: 'Not installed yet. The AI translates words for now.', dictLoading: 'Loading the dictionary…',
+    books: 'Books are kept only on this device, in the browser.',
+    cloud: 'Cards, settings and reading progress are kept in your Claude account and sync between devices. Only you can see them.',
+    local: 'Cards are also only on this device for now: account storage is unavailable.',
+    usage: 'Used on this device: %s MB', privacy: 'Only a word or sentence you ask the AI about is sent to it.',
+    removeCard: 'Delete the card “%s”?', quotaFull: 'Storage is full. Delete an old book.',
+    sel: 'Translate selection', chapter: 'Chapter', today: 'today', inDays: 'in %s d', noVoice: 'No German voice found.',
+    saveErr: 'Could not save. Check your connection.', part: 'part %s of %s', notFound: 'That does not look like a German word.',
+    edit: 'Edit card', compound: 'Compound: %s', moving: 'Moving books to this device…',
+    pos: { n: 'noun', v: 'verb', adj: 'adj.', adv: 'adv.', prep: 'prep.', pron: 'pron.', conj: 'conj.', num: 'num.', int: 'interj.', art: 'article', ptcl: 'particle' }
+  }
+};
+let S = { lang: 'en', size: 20, font: 'serif', lh: 1.7, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite' };
+const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
+const LNAME = () => S.lang === 'en' ? 'English' : 'Russian';
+
+/* ============ storage ============
+   Books: always in this browser (IndexedDB).
+   Cards, settings, progress: in the Claude account when available, else in this browser. */
+const IDB = {
+  db: null, mem: { books: new Map(), chunks: new Map(), cards: new Map(), kv: new Map(), prog: new Map() },
+  async open() {
+    try {
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open('lesezeichen', 2);
+        r.onupgradeneeded = () => { for (const s of ['books', 'chunks', 'cards', 'kv', 'prog']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+    } catch { this.db = null; }
+  },
+  run(s, mode, fn) {
+    if (!this.db) return Promise.resolve(fn(null, this.mem[s]));
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction(s, mode); const r = fn(tx.objectStore(s));
+      tx.oncomplete = () => res(r && 'result' in r ? r.result : undefined); tx.onerror = () => rej(tx.error);
+    });
+  },
+  get(s, id) { return this.run(s, 'readonly', (st, m) => st ? st.get(id) : m.get(id)); },
+  put(s, id, v) { return this.run(s, 'readwrite', (st, m) => st ? st.put(v, id) : void m.set(id, v)); },
+  del(s, id) { return this.run(s, 'readwrite', (st, m) => st ? st.delete(id) : void m.delete(id)); },
+  all(s) { return this.run(s, 'readonly', (st, m) => st ? st.getAll() : [...m.values()]); }
+};
+const CLOUD = new Set(['cards', 'kv', 'prog']);
+const Store = {
+  cloud: false, c: null, q: Promise.resolve(),
+  async init() {
+    await IDB.open();
+    try { navigator.storage?.persist?.(); } catch {}
+    if (!window.claude?.use) return;
+    try {
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+      const id = db && user ? await user.id() : null;
+      if (!db || !id) return;
+      const base = db.doc(`data/users/${id}/lib`);
+      this.c = { books: base.collection('books'), chunks: base.collection('chunks'), cards: base.collection('cards'), prog: base.collection('prog'), kv: db.doc(`data/users/${id}/settings`) };
+      const snap = await Promise.race([this.c.kv.get(), sleep(10000).then(() => { throw new Error('timeout'); })]);
+      if (!snap.exists) await this.c.kv.set({ v: 2 });
+      this.cloud = true;
+    } catch (e) { console.warn('account storage unavailable', e); }
+  },
+  on(s) { return this.cloud && CLOUD.has(s); },
+  ser(fn) { const p = this.q.then(fn); this.q = p.catch(() => {}); return p; },
+  async get(s, id) {
+    if (!this.on(s)) return IDB.get(s, id);
+    const d = s === 'kv' ? await this.c.kv.get() : await this.c[s].doc(id).get();
+    return d.exists ? clone(d.data()) : null;
+  },
+  put(s, id, v) {
+    if (!this.on(s)) return IDB.put(s, id, clone(v));
+    return this.ser(() => s === 'kv' ? this.c.kv.set(clone(v)) : this.c[s].doc(id).set(clone(v)));
+  },
+  del(s, id) { return this.on(s) ? this.ser(() => this.c[s].doc(id).delete()) : IDB.del(s, id); },
+  async all(s) {
+    if (!this.on(s)) return IDB.all(s);
+    const snap = await this.c[s].limit(1000).get();
+    return snap.docs.map(d => clone(d.data()));
+  },
+  /* version 1 kept books in the account: move them to this device once */
+  async migrate() {
+    if (!this.cloud) return;
+    let old = [];
+    try { old = (await this.c.books.limit(200).get()).docs.map(d => clone(d.data())); } catch { return; }
+    if (!old.length) return;
+    toast(t('moving'));
+    for (const b of old) {
+      try {
+        if (!(await IDB.get('books', b.id))) {
+          for (let i = 0; i < b.n; i++) {
+            const d = await this.c.chunks.doc(b.id + '_' + i).get();
+            if (d.exists) await IDB.put('chunks', b.id + '_' + i, clone(d.data()));
+          }
+          await IDB.put('books', b.id, b);
+          books.push(b);
+        }
+        for (let i = 0; i < b.n; i++) await this.ser(() => this.c.chunks.doc(b.id + '_' + i).delete());
+        await this.ser(() => this.c.books.doc(b.id).delete());
+      } catch (e) { console.warn('migrate', e); }
+    }
+    renderLib();
+  }
+};
+function saveFail(e) { toast(e?.code === 'quota_exceeded' || e?.name === 'QuotaExceededError' ? t('quotaFull') : t('saveErr')); }
+
+/* ============ offline dictionary ============ */
+const DICT = { ru: null, en: null }, FORMSL = { ru: null, en: null }, DSTATE = { ru: 'idle', en: 'idle' };
+const DICT_V = 1;
+const dictReady = () => !!DICT[S.lang];
+async function fetchJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function loadDict(lang = S.lang) {
+  if (DICT[lang] || DSTATE[lang] === 'loading' || DSTATE[lang] === 'missing') return;
+  DSTATE[lang] = 'loading'; renderDictNote();
+  try {
+    const key = `dict-${lang}-${DICT_V}`;
+    let pack = null;
+    try { pack = await IDB.get('kv', key); } catch {}
+    if (!pack) {
+      const [d, f] = await Promise.all([fetchJSON(`dict/de-${lang}.json`), fetchJSON(`dict/forms-${lang}.json`)]);
+      pack = { d, f };
+      IDB.put('kv', key, pack).catch(() => {});
+    }
+    const m = new Map();
+    for (const [lem, fs] of Object.entries(pack.f)) for (const x of fs.split('|')) if (!m.has(x)) m.set(x, lem);
+    DICT[lang] = pack.d; FORMSL[lang] = m; DSTATE[lang] = 'ok';
+  } catch (e) { console.warn('dictionary', e); DSTATE[lang] = 'missing'; }
+  renderDictNote();
+}
+function renderDictNote() {
+  const st = DSTATE[S.lang];
+  $('#dictCred').textContent = 'FreeDict + WikDict / Wiktionary (CC BY-SA 4.0), Ding (GPL), simplemma.';
+  $('#dictNote').textContent = st === 'ok' ? t('dictOk', Object.keys(DICT[S.lang]).length.toLocaleString()) : st === 'loading' ? t('dictLoading') : t('dictNo');
+}
+const PARTS = ['ab', 'an', 'auf', 'aus', 'bei', 'dar', 'durch', 'ein', 'empor', 'entgegen', 'fern', 'fest', 'fort', 'heim', 'her', 'heran', 'herauf', 'heraus', 'herbei', 'herein', 'herum', 'herunter', 'hervor', 'hin', 'hinauf', 'hinaus', 'hinein', 'hinunter', 'hinzu', 'kennen', 'los', 'mit', 'nach', 'nieder', 'statt', 'teil', 'um', 'vor', 'voran', 'voraus', 'vorbei', 'vorüber', 'weg', 'weiter', 'wieder', 'zu', 'zurecht', 'zurück', 'zusammen'];
+function sepParticles(sent, word) {
+  if (!sent) return [];
+  const toks = [...sent.matchAll(/[\p{L}]+|[.,;:!?…–—]/gu)].map(m => m[0]);
+  const i = toks.findIndex(x => x === word); if (i < 0) return [];
+  const out = [];
+  for (let j = i + 1; j < toks.length && !/^[.,;:!?…–—]$/.test(toks[j]); j++) if (PARTS.includes(toks[j].toLowerCase())) out.unshift(toks[j].toLowerCase());
+  return out;
+}
+function entry(head) { const e = head && DICT[S.lang]?.[head]; return e ? { head, pos: e[0] || '', g: e[1] || '', tr: e[2], gram: e[3] || '', ipa: e[4] || '' } : null; }
+function lemmaOf(w) { const F = FORMSL[S.lang]; if (!F || !w) return null; return F.get(w) || F.get(w.toLowerCase()) || null; }
+function dictLookup(word, sent) {
+  if (!dictReady()) return null;
+  const lw = word.toLowerCase(), cap = lw[0].toUpperCase() + lw.slice(1);
+  const lem = lemmaOf(word) || lemmaOf(cap);
+  const c = [];
+  const add = x => { if (x && !c.includes(x)) c.push(x); };
+  for (const part of sepParticles(sent, word)) { add(part + (lem || lw).toLowerCase()); add(part + lw); }
+  const zu = lw.match(new RegExp(`^(${PARTS.join('|')})zu(\\p{L}{3,})$`, 'u')); if (zu) add(zu[1] + zu[2]);
+  add(word); add(lem); add(cap); add(lw); add(lemmaOf(lw)); add(lemmaOf(cap));
+  for (const x of c) { const e = entry(x); if (e) return e; }
+  if (word[0] !== cap[0] || lw.length < 8) return null;   // compounds: only capitalised nouns
+  for (let i = 3; i <= lw.length - 4; i++) {           // compound noun: Haus|tür
+    const tail = lw.slice(i), tc = tail[0].toUpperCase() + tail.slice(1);
+    const e = entry(tc) || entry(lemmaOf(tc) || '');
+    if (e && e.pos !== 'n') continue;
+    if (e) {
+      const head = lw.slice(0, i).replace(/s$/, ''), hc = head[0].toUpperCase() + head.slice(1);
+      const he = entry(hc) || entry(head);
+      return { ...e, parts: [he ? `${hc} (${he.tr.split(/[;,]/)[0]})` : hc, `${e.head} (${e.tr.split(/[;,]/)[0]})`] };
+    }
+  }
+  return null;
+}
+const ART = { m: 'der', f: 'die', n: 'das' };
+const headWithArt = e => e.pos === 'n' && ART[e.g] ? `${ART[e.g]} ${e.head}` : e.head;
+const posName = p => (T[S.lang].pos || {})[p] || p || '';
+
+/* ============ AI (Claude inside the page, only on request) ============ */
+let AI;
+let CLAUDE_AI;
+async function claudeAI() { if (CLAUDE_AI === undefined) CLAUDE_AI = window.claude?.use ? await claude.use('sample') : null; return CLAUDE_AI; }
+const gKey = () => (lsGet('lz-gkey') || '').trim();
+async function gemini(prompt) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.gModel || 'gemini-3.5-flash-lite')}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey() },
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+  }).catch(() => { throw { code: 'net' }; });
+  if (r.status === 429) throw { code: 'rate_limited' };
+  if (r.status === 400 || r.status === 401 || r.status === 403) throw { code: 'bad_key' };
+  if (!r.ok) throw { code: 'http' };
+  const j = await r.json();
+  return { text: (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('') };
+}
+async function ai() {
+  if (S.aiP === 'gemini' && gKey()) return (p, o) => gemini(p).then(r => { o?.onText?.({ text: r.text }); return r; });
+  const c = await claudeAI(); if (c) return c;
+  if (gKey()) return (p, o) => gemini(p).then(r => { o?.onText?.({ text: r.text }); return r; });
+  return null;
+}
+const cache = new Map();
+function parseJ(x) { if (x && typeof x === 'object') return x; const m = String(x).match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : x); }
+async function askJSON(prompt, key) {
+  if (key && cache.has(key)) return cache.get(key);
+  const s = await ai(); if (!s) throw { code: 'off' };
+  const { text } = await s(prompt, { modelTier: 'quick' });
+  const v = parseJ(text); if (key) cache.set(key, v); return v;
+}
+async function askText(prompt, key, onText) {
+  if (key && cache.has(key)) { const v = cache.get(key); onText?.(v); return v; }
+  const s = await ai(); if (!s) throw { code: 'off' };
+  const r = await s(prompt, { modelTier: 'quick', onText: onText ? ({ text }) => onText(text) : undefined });
+  if (key) cache.set(key, r.text); return r.text;
+}
+function aiErrText(e) { return e?.code === 'bad_key' ? t('badKey') : e?.code === 'off' || e?.code === 'not_granted' ? t('aiOff') : e?.code === 'rate_limited' ? t('aiBusy') : t('aiErr'); }
+const pWord = (w, s) => `You are a precise German–${LNAME()} learner's dictionary.
+Word as it appears in the text: "${w}"
+${s ? `The sentence it appears in: "${s}"` : 'There is no context sentence.'}
+Return ONLY a JSON object, no other text:
+{"lemma": dictionary form; nouns WITH article ("der Hund"); verbs as infinitive; if the word is part of a separable or reflexive verb in this sentence (e.g. "fängt ... an", "freut sich"), give the full verb ("anfangen", "sich freuen"),
+"pos": part of speech in ${LNAME()}, 1–2 words,
+"translation": the best ${LNAME()} translation for THIS context, 1–4 words,
+"alts": up to 3 other common ${LNAME()} translations (array, may be empty),
+"gram": a short German grammar hint: nouns: plural ("die Hunde"); verbs: three forms ("fängt an – fing an – hat angefangen"); adjectives: comparative; otherwise "",
+"note": one short sentence in ${LNAME()} if the meaning here is idiomatic or tricky, otherwise "",
+"german": true if this is a German word, else false}`;
+const pEx = (lemma, tr) => `Write 3 example sentences in German for a learner's flashcard for "${lemma}" (meaning: "${tr}").
+They must sound natural: everyday German a native speaker really says, using the word's most frequent collocations and typical situations. Level A2–B2, 5–14 words each, three different situations.
+Wrap the form of the word used in each sentence in double asterisks, like **Hund**.
+Return ONLY JSON: {"examples":[{"de":"…","tr":"${LNAME()} translation"}]}`;
+const pTr = txt => `Translate this German text into ${LNAME()}. Keep the meaning, tone and style, and make it sound natural. Output only the translation.\n\n${txt}`;
+
+/* ============ speech ============ */
+let TTS;
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isLinux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+const vScore = v => (/premium|enhanced|natural|neural|online|siri|google|verbessert|erweitert/i.test(v.name) ? 10 : 0) - (/espeak|mbrola|festival|pico/i.test(v.name + v.voiceURI) ? 10 : 0) + (v.localService ? 0 : 1);
+function deVoices() { try { return speechSynthesis.getVoices().filter(v => /^de([-_]|$)/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a)); } catch { return []; } }
+function pickVoice() {
+  if (S.voice === 'claude') return 'claude';
+  const vs = deVoices();
+  if (S.voice) { const v = vs.find(x => x.voiceURI === S.voice); if (v) return v; }
+  if (vs[0] && vScore(vs[0]) > 0) return vs[0];
+  if (isLinux) return 'claude';
+  return vs[0] || 'claude';
+}
+async function speak(text) {
+  const v = pickVoice();
+  if (v !== 'claude') {
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = .92; speechSynthesis.speak(u); return; } catch {}
+  }
+  if (TTS === undefined) TTS = window.claude?.use ? await claude.use('tts') : null;
+  if (TTS) TTS.speak(text, { language: 'de' }).catch(() => {});
+  else { const vs = deVoices(); if (vs[0]) { const u = new SpeechSynthesisUtterance(text); u.voice = vs[0]; u.lang = vs[0].lang; speechSynthesis.speak(u); } else toast(t('noVoice')); }
+}
+function renderVoices() {
+  const sel = $('#voiceSel'); const vs = deVoices();
+  sel.replaceChildren(h('option', { value: '', text: t('vAuto') }), h('option', { value: 'claude', text: t('vClaude') }),
+    ...vs.map(v => h('option', { value: v.voiceURI, text: `${v.name} (${v.lang})` })));
+  sel.value = S.voice && (S.voice === 'claude' || vs.some(v => v.voiceURI === S.voice)) ? S.voice : '';
+  $('#voiceTip').textContent = isIOS ? t('tipIos') : isLinux ? t('tipLinux') : t('tipOther');
+}
+try { speechSynthesis.addEventListener('voiceschanged', renderVoices); speechSynthesis.getVoices(); } catch {}
+$('#voiceSel').addEventListener('change', e => { S.voice = e.target.value; saveSettings(); });
+$('#voiceTest').addEventListener('click', () => speak('Guten Morgen! Wie geht es dir heute?'));
+const icoSpeak = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = '<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'; return s; };
+const speakBtn = text => h('button', { class: 'ico', type: 'button', 'aria-label': t('listen'), title: t('listen'), onclick: e => { e.stopPropagation(); speak(typeof text === 'function' ? text() : text); } }, icoSpeak());
+
+/* ============ UI basics ============ */
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
+function openSheet(nodes, modal = false) {
+  $('#sheetIn').replaceChildren(...nn([].concat(nodes))); $('#sheet').hidden = false; $('#scrim').hidden = !modal;
+  $('#sheet').setAttribute('aria-modal', String(modal)); $('#sheet').scrollTop = 0;
+}
+function closeSheet() { $('#sheet').hidden = true; $('#scrim').hidden = true; $$('#page .w.on').forEach(x => x.classList.remove('on')); }
+$('#scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#sheet').hidden) closeSheet(); else if (!$('#review').hidden) closeReview(); } });
+function confirmSheet(msg, ok, fn) {
+  openSheet([h('p', { class: 'trl', text: msg }), h('div', { class: 'acts' }, [
+    h('button', { class: 'btn', text: t('cancel'), onclick: closeSheet }),
+    h('button', { class: 'btn primary', text: ok, onclick: () => { closeSheet(); fn(); } })])], true);
+}
+const spinner = txt => h('div', { class: 'spin', text: txt });
+function errView(e, retry) { return h('div', {}, [h('p', { class: 'err', text: aiErrText(e) }), retry && e?.code !== 'off' && e?.code !== 'not_granted' ? h('button', { class: 'btn', text: t('retry'), onclick: retry }) : null]); }
+function marked(s) { const p = h('span', { class: 'de' }); String(s || '').split('**').forEach((part, i) => p.append(i % 2 ? h('b', { text: part }) : part)); return p; }
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  $$('[data-i]:not(#page *)').forEach(el => { el.textContent = t(el.dataset.i); });
+  $$('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
+  $('#storeNote').textContent = t('books') + ' ' + t(Store.cloud ? 'cloud' : 'local');
+  renderDictNote(); renderVoices();
+}
+function applySettings() {
+  const r = document.documentElement;
+  r.style.setProperty('--fs', S.size + 'px'); r.style.setProperty('--lh', S.lh);
+  r.dataset.skin = S.skin; lsSet('lz-skin', S.skin);
+  $('#page').classList.toggle('sans', S.font === 'sans');
+  $('#page').classList.toggle('hl', !!S.hl);
+  $('#szOut').textContent = S.size;
+  for (const [id, val] of [['#segLang', S.lang], ['#segFont', S.font], ['#segLh', String(S.lh)], ['#segSkin', S.skin], ['#segHl', S.hl ? '1' : '0'], ['#segAi', S.aiP === 'gemini' ? 'gemini' : 'auto']])
+    $$(id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === val));
+  applyLang();
+}
+let setT;
+function saveSettings() { applySettings(); clearTimeout(setT); setT = setTimeout(() => { lsSet('lz-set', JSON.stringify(S)); Store.put('kv', 'settings', { v: 2, ...S }).catch(saveFail); }, 800); }
+function setFont(d) { S.size = Math.max(14, Math.min(32, S.size + d)); saveSettings(); }
+$$('#segLang button').forEach(b => b.onclick = () => { S.lang = b.dataset.v; saveSettings(); loadDict(); renderLib(); renderCards(); });
+$$('#segFont button').forEach(b => b.onclick = () => { S.font = b.dataset.v; saveSettings(); });
+$$('#segLh button').forEach(b => b.onclick = () => { S.lh = +b.dataset.v; saveSettings(); });
+$$('#segSkin button').forEach(b => b.onclick = () => { S.skin = b.dataset.v; saveSettings(); });
+$$('#segHl button').forEach(b => b.onclick = () => { S.hl = b.dataset.v === '1'; saveSettings(); });
+$$('.sz').forEach(b => b.onclick = () => setFont(+b.dataset.d));
+$$('#segAi button').forEach(b => b.onclick = () => { S.aiP = b.dataset.v; saveSettings(); });
+$('#gKey').value = gKey();
+$('#gKey').addEventListener('change', e => { lsSet('lz-gkey', e.target.value.trim()); });
+
+async function renderUsage() {
+  try { const e = await navigator.storage.estimate(); $('#usage').textContent = t('usage', (e.usage / 1048576).toFixed(1)); } catch { $('#usage').textContent = ''; }
+}
+function show(v) {
+  for (const k of ['lib', 'cards', 'set']) $('#v-' + k).hidden = k !== v;
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'cards') renderCards();
+  if (v === 'set') { renderUsage(); renderVoices(); }
+  scrollTo(0, 0);
+}
+$$('#nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ============ library ============ */
+let books = [], cards = [];
+const known = new Map();      // lowercased form -> level (1 learning, 2 learned)
+const PAL = [['#ffe14d', '#16171c'], ['#2140c4', '#ffffff'], ['#16171c', '#ffe14d'], ['#c62f2f', '#ffffff'], ['#e9ecf5', '#2140c4'], ['#1d7a46', '#ffffff']];
+const bookKey = b => 'k' + hash(b.title).toString(36) + '_' + (b.words || 0);
+
+function renderLib() {
+  $('#loadingLib').hidden = true;
+  const box = $('#books'); box.replaceChildren();
+  $('#empty').hidden = books.length > 0;
+  [...books].sort((a, b) => (b.opened || b.added) - (a.opened || a.added)).forEach(b => {
+    const [bg, fg] = PAL[hash(b.title + b.id) % PAL.length];
+    const pct = Math.round(b.pct || 0);
+    box.append(h('article', { class: 'book' }, [
+      h('button', { class: 'cover', style: `--cv:${bg};--ct:${fg}`, onclick: () => openBook(b.id) }, [
+        h('span', { class: 'ct', text: b.title }), h('span', { class: 'rule' }), h('span', { class: 'ca', text: b.author || '' })]),
+      h('div', { class: 'binfo' }, [
+        h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })), h('span', { class: 'pct', text: pct + '%' }),
+        h('button', { class: 'more', 'aria-label': t('del'), title: t('del'), text: '×', onclick: () => confirmSheet(t('delBook', b.title), t('del'), () => deleteBook(b)) })])
+    ]));
+  });
+}
+async function deleteBook(b) {
+  try {
+    await IDB.del('books', b.id);
+    books = books.filter(x => x.id !== b.id); renderLib();
+    for (let i = 0; i < b.n; i++) await IDB.del('chunks', b.id + '_' + i);
+  } catch (e) { saveFail(e); }
+}
+
+/* --- import --- */
+$('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); });
+let jszipP;
+function loadJSZip() {
+  return jszipP ||= new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    s.onload = () => res(window.JSZip); s.onerror = () => { jszipP = null; rej(new Error('jszip')); };
+    document.head.append(s);
+  });
+}
+const clean = s => s.replace(/­/g, '').replace(/[\s ]+/g, ' ').trim();
+const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+function joinPath(base, href) {
+  const parts = (base + decodeURIComponent(href.split('#')[0])).split('/'); const out = [];
+  for (const p of parts) { if (p === '..') out.pop(); else if (p !== '.' && p !== '') out.push(p); }
+  return out.join('/');
+}
+const BLOCKS = 'p,div,h1,h2,h3,h4,h5,h6,li,blockquote,section,article,table,tr,pre,dl,dd,dt,ul,ol,figure';
+function extract(root, out) {
+  for (const el of root.children) {
+    const tag = el.localName.toLowerCase();
+    if (['script', 'style', 'head', 'nav', 'img', 'svg', 'math'].includes(tag)) continue;
+    if (/^h[1-6]$/.test(tag)) { const s = clean(el.textContent); if (s) out.push('#' + s); continue; }
+    if (el.querySelector(BLOCKS)) { extract(el, out); continue; }
+    const s = clean(el.textContent); if (s) out.push(s);
+  }
+}
+async function parseEpub(file) {
+  const JSZip = await loadJSZip();
+  const zip = await JSZip.loadAsync(file);
+  const cont = xml(await zip.file('META-INF/container.xml').async('string'));
+  const opfPath = cont.getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  const opf = xml(await zip.file(opfPath).async('string'));
+  const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+  const meta = n => clean(opf.getElementsByTagNameNS('*', n)[0]?.textContent || '');
+  const man = {};
+  for (const it of opf.getElementsByTagNameNS('*', 'item')) man[it.getAttribute('id')] = it.getAttribute('href');
+  const chapters = [];
+  for (const ref of opf.getElementsByTagNameNS('*', 'itemref')) {
+    const href = man[ref.getAttribute('idref')]; if (!href) continue;
+    const zf = zip.file(joinPath(base, href)); if (!zf) continue;
+    const src = await zf.async('string');
+    let doc = new DOMParser().parseFromString(src, 'application/xhtml+xml');
+    if (doc.getElementsByTagName('parsererror').length) doc = new DOMParser().parseFromString(src, 'text/html');
+    const body = doc.getElementsByTagName('body')[0]; if (!body) continue;
+    const paras = []; extract(body, paras);
+    if (paras.length) chapters.push({ title: (paras.find(p => p[0] === '#') || '').slice(1), paras });
+  }
+  return { title: meta('title') || file.name.replace(/\.epub$/i, ''), author: meta('creator'), chapters };
+}
+async function parseTxt(file) {
+  const buf = await file.arrayBuffer();
+  let txt = new TextDecoder('utf-8').decode(buf);
+  if ((txt.match(/�/g) || []).length > 5) txt = new TextDecoder('windows-1252').decode(buf);
+  txt = txt.replace(/\r\n?/g, '\n');
+  const blocks = /\n\s*\n/.test(txt) ? txt.split(/\n\s*\n+/) : txt.split('\n');
+  const chapters = []; let cur = { title: '', paras: [] };
+  const HEAD = /^(kapitel|teil|buch|chapter|erstes|zweites|drittes|[ivxlc]+\.?$|\d{1,3}\.?$)/i;
+  for (const b of blocks) {
+    const s = clean(b); if (!s) continue;
+    if (s.length < 60 && HEAD.test(s)) { if (cur.paras.length) chapters.push(cur); cur = { title: s, paras: ['#' + s] }; }
+    else cur.paras.push(s);
+  }
+  if (cur.paras.length) chapters.push(cur);
+  return { title: file.name.replace(/\.txt$/i, ''), author: '', chapters };
+}
+async function importFile(file) {
+  toast(t('importing'));
+  let book;
+  try {
+    if (/\.epub$/i.test(file.name)) book = await parseEpub(file);
+    else if (/\.txt$/i.test(file.name) || file.type === 'text/plain') book = await parseTxt(file);
+    else throw new Error('type');
+  } catch (e) { console.warn(e); toast(t('badFile')); return; }
+  return saveBook(book);
+}
+async function saveBook(book) {
+  const chunks = [], toc = []; let cur = [], len = 0, words = 0;
+  const flush = () => { if (cur.length) { chunks.push(cur.join('\n')); cur = []; len = 0; } };
+  book.chapters.forEach((ch, i) => {
+    if (len > CHUNK * .6) flush();
+    toc.push({ t: ch.title || `${t('chapter')} ${i + 1}`, c: chunks.length, p: cur.length });
+    for (let p of ch.paras) {
+      while (p.length > CHUNK) { flush(); chunks.push(p.slice(0, CHUNK)); p = p.slice(CHUNK); }
+      if (len + p.length > CHUNK) flush();
+      cur.push(p); len += p.length + 1; words += (p.match(WRE) || []).length;
+    }
+  });
+  flush();
+  if (!chunks.length) { toast(t('noText')); return; }
+  const id = uid();
+  const meta = { id, title: book.title.slice(0, 200), author: book.author.slice(0, 120), n: chunks.length, toc: toc.slice(0, 600), words, pos: { c: 0, p: 0 }, pct: 0, added: Date.now(), opened: 0 };
+  try {
+    for (let i = 0; i < chunks.length; i++) await IDB.put('chunks', id + '_' + i, { t: chunks[i] });
+    await IDB.put('books', id, meta);
+  } catch (e) { saveFail(e); for (let i = 0; i < chunks.length; i++) IDB.del('chunks', id + '_' + i).catch(() => {}); return; }
+  /* same book read before (on another device or before a re-upload): restore progress */
+  try { const p = await Store.get('prog', bookKey(meta)); if (p?.pos) Object.assign(meta, { pos: p.pos, pct: p.pct || 0 }); } catch {}
+  books.push(meta); renderLib(); toast(t('added'));
+}
+
+/* ============ reader ============ */
+const R = { book: null, c: 0, p: 0, paras: [], saveT: 0 };
+const scroller = $('#scroller'), page = $('#page');
+async function openBook(id) {
+  const b = books.find(x => x.id === id); if (!b) return;
+  R.book = b; $('#rTitle').textContent = b.title;
+  $('#reader').hidden = false; document.body.style.overflow = 'hidden';
+  try { const p = await Store.get('prog', bookKey(b)); if (p?.pos && (p.at || 0) > (b.at || 0)) Object.assign(b, { pos: p.pos, pct: p.pct, at: p.at }); } catch {}
+  await loadChunk(b.pos?.c || 0, b.pos?.p || 0);
+  b.opened = Date.now(); savePos(true);
+}
+function lvlOf(w) { return known.get(w.toLowerCase()) || 0; }
+function tokenize(text, el) {
+  let last = 0;
+  for (const m of text.matchAll(WRE)) {
+    if (m.index > last) el.append(text.slice(last, m.index));
+    const sp = document.createElement('span');
+    const l = lvlOf(m[0]); sp.className = l ? 'w l' + l : 'w';
+    sp.textContent = m[0]; el.append(sp);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) el.append(text.slice(last));
+}
+async function loadChunk(c, p = 0) {
+  closeSheet();
+  page.replaceChildren(spinner(t('loadingBook')));
+  let d = null;
+  try { d = await IDB.get('chunks', R.book.id + '_' + c); } catch {}
+  if (!d) { page.replaceChildren(h('p', { class: 'err', text: t('chunkErr') }), h('button', { class: 'btn', text: t('retry'), onclick: () => loadChunk(c, p) })); return; }
+  R.c = c;
+  const frag = document.createDocumentFragment();
+  if (c > 0) frag.append(h('div', { class: 'pnav' }, h('button', { class: 'btn', text: '↑ ' + t('prev'), onclick: () => loadChunk(c - 1, 1e9) })));
+  R.paras = d.t.split('\n').map((s, i) => {
+    const isH = s[0] === '#';
+    const el = document.createElement(isH ? 'h2' : 'p'); el.dataset.n = i;
+    tokenize(isH ? s.slice(1) : s, el); frag.append(el); return el;
+  });
+  frag.append(c < R.book.n - 1
+    ? h('div', { class: 'pnav' }, h('button', { class: 'btn primary big', text: t('next') + ' →', onclick: () => loadChunk(c + 1, 0) }))
+    : h('p', { class: 'fin', text: '— ' + t('endBook') + ' —' }));
+  page.replaceChildren(frag);
+  const target = R.paras[Math.min(p, R.paras.length - 1)];
+  requestAnimationFrame(() => { scroller.scrollTop = p > 0 && target ? target.offsetTop - 16 : 0; trackPos(); });
+}
+function trackPos() {
+  const top = scroller.scrollTop + 40, ps = R.paras; if (!ps.length || !R.book) return;
+  let lo = 0, hi = ps.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (ps[m].offsetTop + ps[m].offsetHeight < top) lo = m + 1; else hi = m; }
+  R.p = lo;
+  const pct = Math.min(100, (R.c + lo / ps.length) / R.book.n * 100);
+  $('#rProg').style.width = pct + '%';
+  $('#rPct').textContent = Math.round(pct) + '%' + (R.book.n > 1 ? ' · ' + t('part', R.c + 1, R.book.n) : '');
+  clearTimeout(R.saveT); R.saveT = setTimeout(savePos, 2500);
+}
+let scrollRaf = 0;
+scroller.addEventListener('scroll', () => { if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; trackPos(); }); }, { passive: true });
+function savePos(force) {
+  const b = R.book; if (!b) return;
+  const pct = Math.min(100, (R.c + R.p / Math.max(1, R.paras.length)) / b.n * 100);
+  if (!force && b.pos?.c === R.c && b.pos?.p === R.p) return;
+  b.pos = { c: R.c, p: R.p }; b.pct = pct; b.at = Date.now();
+  IDB.put('books', b.id, clone(b)).catch(() => {});
+  Store.put('prog', bookKey(b), { pos: b.pos, pct, at: b.at }).catch(() => {});
+}
+$('#rBack').onclick = () => { savePos(); closeSheet(); $('#reader').hidden = true; document.body.style.overflow = ''; R.book = null; renderLib(); };
+$('#rToc').onclick = () => {
+  const toc = R.book?.toc || [];
+  openSheet([h('h3', { class: 'trl', text: t('toc') }), h('ul', { class: 'toc' }, toc.map(e =>
+    h('li', {}, h('button', { class: e.c === R.c && e.p <= R.p ? 'cur' : '', text: e.t, onclick: () => loadChunk(e.c, e.p) }))))], true);
+};
+function segOf(list, cur, set) {
+  return h('div', { class: 'seg' }, list.map(([v, label]) => h('button', { class: cur() === v ? 'on' : '', text: label, onclick: ev => {
+    set(v); saveSettings(); $$('button', ev.target.parentNode).forEach(x => x.classList.toggle('on', x === ev.target)); } })));
+}
+$('#rAa').onclick = () => {
+  const out = h('output', { text: S.size });
+  openSheet([
+    h('div', { class: 'row' }, [h('span', { text: t('theme') }), segOf([['auto', t('skAuto')], ['light', t('skLight')], ['sepia', t('skSepia')], ['dark', t('skDark')]], () => S.skin, v => S.skin = v)]),
+    h('div', { class: 'row' }, [h('span', { text: t('textSize') }), h('div', { class: 'seg' }, [
+      h('button', { text: 'A−', onclick: () => { setFont(-1); out.textContent = S.size; } }), out,
+      h('button', { text: 'A+', onclick: () => { setFont(1); out.textContent = S.size; } })])]),
+    h('div', { class: 'row' }, [h('span', { text: t('fontL') }), segOf([['serif', t('serif')], ['sans', t('sans')]], () => S.font, v => S.font = v)]),
+    h('div', { class: 'row' }, [h('span', { text: t('hlL') }), segOf([[true, t('on')], [false, t('off')]], () => S.hl, v => S.hl = v)])
+  ], true);
+};
+
+/* tap a word */
+page.addEventListener('click', e => {
+  const sel = getSelection();
+  if (sel && !sel.isCollapsed && sel.toString().trim()) return;
+  const w = e.target.closest('.w');
+  if (w) openWord(w); else if (!$('#sheet').hidden) closeSheet();
+});
+const SENT_RE = /[^.!?…]+(?:[.!?…]+["»«“”'’)]*|$)\s*/g;
+function sentenceAt(el, w) {
+  const text = el.textContent;
+  let off = 0;
+  try { const r = document.createRange(); r.setStart(el, 0); r.setEnd(w, 0); off = r.toString().length; } catch {}
+  SENT_RE.lastIndex = 0; let m;
+  while ((m = SENT_RE.exec(text))) { if (off >= m.index && off < m.index + m[0].length) return m[0].trim(); if (!m[0]) break; }
+  return text.trim().slice(0, 600);
+}
+function openWord(w) {
+  $$('#page .w.on').forEach(x => x.classList.remove('on')); w.classList.add('on');
+  wordSheet(w.textContent, sentenceAt(w.parentElement, w), R.book?.title || '');
+  requestAnimationFrame(() => {
+    const sh = $('#sheet').getBoundingClientRect(), r = w.getBoundingClientRect();
+    if (r.bottom > sh.top - 12) scroller.scrollBy({ top: r.bottom - sh.top + 60, behavior: 'smooth' });
+  });
+}
+function wordSheet(word, sent, src) {
+  const title = h('h3', { text: word }), orig = h('span', { class: 'orig' });
+  const body = h('div', {});
+  const aiBox = h('div', {});
+  const addB = h('button', { class: 'btn primary', text: t('addCard') });
+  const aiB = h('button', { class: 'btn', text: '✦ ' + t('askAI') });
+  const sentB = h('button', { class: 'btn', text: t('trSent') });
+  const sentBox = h('div', { class: 'sent', hidden: true });
+  let info = { word, tr: '', pos: '', gram: '', sent, surface: word, src };
+  const setAdd = () => {
+    const has = cards.find(c => c.word.toLowerCase() === info.word.toLowerCase());
+    addB.textContent = has ? '✓ ' + t('inCards') : t('addCard');
+    addB.className = has ? 'btn' : 'btn primary';
+    addB.onclick = () => cardSheet(has ? { ...info, card: has } : info);
+  };
+  openSheet([h('div', { class: 'wh' }, [h('div', {}, [title, orig]), speakBtn(() => info.word)]), body, aiBox,
+    h('div', { class: 'acts' }, [addB, sent ? sentB : null, aiB]), sentBox]);
+  const showAI = (auto) => {
+    aiB.hidden = true;
+    aiBox.replaceChildren(spinner(t('loading')));
+    askJSON(pWord(word, sent), `${S.lang}|w|${word}|${sent}`).then(r => {
+      if (r.german === false && !r.translation) { aiBox.replaceChildren(h('p', { class: 'err', text: t('notFound') })); return; }
+      const lemma = String(r.lemma || word);
+      if (auto) { title.textContent = lemma; if (lemma.toLowerCase() !== word.toLowerCase()) orig.textContent = word; }
+      if (auto || !info.tr) info = { ...info, word: lemma, tr: r.translation || '', pos: r.pos || '', gram: r.gram || '' };
+      aiBox.replaceChildren(...nn([
+        auto ? null : h('p', { class: 'src', text: '✦ ' + t('aiLabel') }),
+        auto || lemma !== info.word ? h('p', { class: 'gram', text: [auto ? r.pos : lemma, r.gram].filter(Boolean).join(' · ') }) : null,
+        h('p', { class: 'trl', text: r.translation || '' }),
+        r.alts?.length ? h('p', { class: 'alts', text: r.alts.join(', ') }) : null,
+        r.note ? h('p', { class: 'tnote', text: r.note }) : null]));
+      setAdd();
+    }).catch(e => { aiB.hidden = false; aiBox.replaceChildren(errView(e, () => showAI(auto))); });
+  };
+  const fromDict = () => {
+    const e = dictLookup(word, sent);
+    if (!e) { body.replaceChildren(h('p', { class: 'muted', text: t('notInDict') })); setAdd(); return false; }
+    const head = headWithArt(e);
+    title.replaceChildren(...nn([head, e.ipa ? h('span', { class: 'ipa', text: ` [${e.ipa}]` }) : null]));
+    if (e.head.toLowerCase() !== word.toLowerCase()) orig.textContent = word;
+    info = { ...info, word: head, tr: e.tr.split(/;\s*/)[0], pos: posName(e.pos), gram: e.gram };
+    body.replaceChildren(...nn([
+      h('p', { class: 'gram', text: [posName(e.pos), e.gram].filter(Boolean).join(' · ') }),
+      e.parts ? h('p', { class: 'tnote', text: t('compound', e.parts.join(' + ')) }) : null,
+      h('p', { class: 'trl', text: e.tr.split(/;\s*/).slice(0, 5).join('; ') })]));
+    setAdd(); return true;
+  };
+  aiB.onclick = () => showAI(false);
+  sentB.onclick = () => { sentB.hidden = true; sentBox.hidden = false; translateInto(sentBox, sent); };
+  if (dictReady()) fromDict();
+  else if (DSTATE[S.lang] === 'loading') {
+    body.replaceChildren(spinner(t('dictLoading')));
+    const wait = setInterval(() => { if (DSTATE[S.lang] !== 'loading') { clearInterval(wait); if (!dictReady() || !fromDict()) showAI(true); } }, 100);
+  } else showAI(true);
+}
+function translateInto(box, text) {
+  const tt = h('p', { class: 'tt' });
+  box.replaceChildren(h('p', { class: 'de', text }), tt);
+  tt.replaceChildren(spinner(t('loading')));
+  askText(pTr(text), `${S.lang}|t|${text}`, txt => { tt.textContent = txt; })
+    .then(txt => { tt.textContent = txt; })
+    .catch(e => tt.replaceChildren(errView(e, () => translateInto(box, text))));
+}
+
+/* selection → translate */
+let selT;
+document.addEventListener('selectionchange', () => {
+  clearTimeout(selT);
+  selT = setTimeout(() => {
+    const sel = getSelection(), txt = sel?.toString().trim() || '';
+    const inPage = sel?.rangeCount && page.contains(sel.getRangeAt(0).commonAncestorContainer);
+    $('#selBtn').hidden = !(inPage && txt.length > 1 && txt.length < 3000 && !$('#reader').hidden);
+  }, 250);
+});
+$('#selBtn').addEventListener('click', () => {
+  const txt = getSelection().toString().replace(/\s+/g, ' ').trim(); if (!txt) return;
+  $('#selBtn').hidden = true;
+  const box = h('div', {}); openSheet([box]); translateInto(box, txt);
+});
+
+/* ============ card editor (from a book, by hand, or editing) ============ */
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const bare = w => w.replace(/^(der|die|das|sich)\s+/i, '');
+function markWord(sentence, forms) {
+  for (const f of forms.filter(Boolean)) {
+    const re = new RegExp(`(^|[^\\p{L}])(${escRe(f)})(?=$|[^\\p{L}])`, 'iu');
+    if (re.test(sentence)) return sentence.replace(re, '$1**$2**');
+  }
+  return null;
+}
+function bookSentences(forms, skip) {
+  const out = [];
+  for (const p of R.paras || []) {
+    const tx = p.textContent; SENT_RE.lastIndex = 0; let m;
+    while ((m = SENT_RE.exec(tx)) && out.length < 3) {
+      if (!m[0]) break;
+      const s = m[0].trim(); if (s === skip || s.length > 220) continue;
+      const mk = markWord(s, forms); if (mk) out.push(mk);
+    }
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+function cardSheet(info = {}) {
+  const old = info.card || null;
+  const wIn = h('input', { class: 'in', value: old?.word || info.word || '', autocapitalize: 'off', spellcheck: 'false', autocomplete: 'off' });
+  const trIn = h('input', { class: 'in', value: old?.tr || info.tr || '' });
+  let trTouched = !!(old || info.tr);
+  trIn.addEventListener('input', () => { trTouched = true; });
+  let gram = old?.gram || info.gram || '', pos = old?.pos || info.pos || '';
+  wIn.addEventListener('input', () => {
+    const e = dictLookup(wIn.value.trim(), '');
+    if (e) { gram = e.gram; pos = posName(e.pos); if (!trTouched) trIn.value = e.tr.split(/;\s*/)[0]; }
+  });
+  let choice = old?.ex ? { de: old.ex, tr: old.exTr || '' } : null;
+  const opts = h('div', { class: 'opts' });
+  const select = (ex, b) => { choice = ex; $$('.opt', b.closest('#sheetIn') || opts).forEach(x => x.classList.toggle('on', x === b)); b.classList.add('on'); };
+  const mk = (ex, tag) => {
+    const b = h('button', { class: 'opt', type: 'button', onclick: () => select(ex, b) },
+      ex ? [tag ? h('span', { class: 'tag', text: tag }) : null, marked(ex.de), ex.tr ? h('small', { text: ex.tr }) : null] : h('span', { text: t('noEx') }));
+    if (choice && ex && ex.de === choice.de) b.classList.add('on');
+    return b;
+  };
+  const forms = [info.surface, bare(wIn.value)];
+  if (old?.ex) opts.append(mk({ de: old.ex, tr: old.exTr || '' }));
+  if (info.sent) { const de = markWord(info.sent, forms) || info.sent; if (de !== old?.ex) opts.append(mk({ de, tr: '' }, t('fromBook'))); }
+  if (R.book && info.sent) bookSentences(forms, info.sent).forEach(de => opts.append(mk({ de, tr: '' }, t('fromBook'))));
+  /* own example */
+  const ownIn = h('textarea', { class: 'in', placeholder: t('ownExPh') });
+  const ownTr = h('input', { class: 'in', placeholder: t('ownExTr') });
+  const ownB = h('div', { class: 'opt', tabindex: '0' }, [h('span', { class: 'tag', text: t('ownEx') }), ownIn, ownTr]);
+  const ownChoice = () => ({ de: markWord(ownIn.value.trim(), [bare(wIn.value)]) || ownIn.value.trim(), tr: ownTr.value.trim(), own: true });
+  ownB.addEventListener('click', () => select(ownChoice(), ownB));
+  for (const el of [ownIn, ownTr]) el.addEventListener('input', () => select(ownChoice(), ownB));
+  const noneB = mk(null);
+  if (!choice && info.sent && opts.firstChild) opts.firstChild.click();
+  else if (!choice) noneB.classList.add('on');
+  opts.append(ownB, noneB);
+
+  const exBox = h('div', { class: 'opts' });
+  const aiExB = h('button', { class: 'lnk', type: 'button', text: '✦ ' + t('aiEx') });
+  aiExB.onclick = () => {
+    const w = wIn.value.trim(); if (!w) { toast(t('needWord')); return; }
+    aiExB.disabled = true; const sp = spinner(t('exLoading')); exBox.prepend(sp);
+    askJSON(pEx(w, trIn.value), null).then(r => {
+      sp.remove(); aiExB.disabled = false; aiExB.textContent = '✦ ' + t('moreAi');
+      (r.examples || []).filter(x => x && x.de).slice(0, 3).reverse().forEach(x => exBox.prepend(mk({ de: String(x.de), tr: String(x.tr || '') }, '✦')));
+    }).catch(e => { sp.remove(); aiExB.disabled = false; exBox.prepend(errView(e)); });
+  };
+  const saveB = h('button', { class: 'btn primary big', type: 'button', text: t('save') });
+  saveB.onclick = async () => {
+    const word = wIn.value.trim(), tr = trIn.value.trim();
+    if (!word || !tr) { toast(t('needWord')); return; }
+    if (choice?.own) choice = ownChoice();
+    saveB.disabled = true;
+    const dup = old || cards.find(c => c.word.toLowerCase() === word.toLowerCase());
+    const card = dup ? { ...dup } : { id: uid(), created: Date.now(), due: Date.now(), ivl: 0, ease: 2.5, reps: 0, seen: [] };
+    Object.assign(card, { word, tr, pos, gram, ex: choice?.de || '', exTr: choice?.tr || '', src: card.src || info.src || '' });
+    const sf = (info.surface || '').toLowerCase();
+    card.seen = card.seen || [];
+    if (sf && !card.seen.includes(sf)) card.seen.push(sf);
+    try { await Store.put('cards', card.id, card); } catch (e) { saveB.disabled = false; saveFail(e); return; }
+    cards = cards.filter(c => c.id !== card.id).concat(card);
+    indexKnown(); markKnown(); renderBadge(); closeSheet(); toast(t('saved'));
+    if (!$('#v-cards').hidden) renderCards();
+  };
+  openSheet(nn([
+    h('div', { class: 'wh' }, [h('h3', { text: old ? t('edit') : (info.word ? info.word : t('newCard')) }), speakBtn(() => wIn.value)]),
+    h('label', { class: 'fld' }, [h('span', { text: t('wordLabel') }), wIn]),
+    h('label', { class: 'fld' }, [h('span', { text: t('trLabel') }), trIn]),
+    h('span', { class: 'lbl', text: t('chooseEx') }), exBox, opts, aiExB,
+    h('div', { class: 'acts' }, [old ? h('button', { class: 'btn g0', type: 'button', text: t('del'), onclick: () => confirmSheet(t('removeCard', old.word), t('del'), () => removeCard(old)) }) : null, saveB])
+  ]), true);
+  if (!info.word && !old) wIn.focus();
+}
+const lvlCard = c => (c.ivl || 0) >= 21 ? 2 : 1;
+function indexKnown() {
+  known.clear();
+  for (const c of cards) {
+    const l = lvlCard(c), b = bare(c.word).toLowerCase();
+    const forms = [...(c.seen || [])]; if (!b.includes(' ')) forms.push(b);
+    for (const f of forms) known.set(f, Math.max(known.get(f) || 0, l));
+  }
+}
+function markKnown() { $$('#page .w').forEach(w => { const l = lvlOf(w.textContent); w.classList.toggle('l1', l === 1); w.classList.toggle('l2', l === 2); }); }
+async function removeCard(c) {
+  try { await Store.del('cards', c.id); cards = cards.filter(x => x.id !== c.id); indexKnown(); markKnown(); renderCards(); renderBadge(); } catch (e) { saveFail(e); }
+}
+
+/* ============ cards list + review ============ */
+const isDue = c => (c.due || 0) <= Date.now();
+function renderBadge() { const n = cards.filter(isDue).length; $('#badge').hidden = !n; $('#badge').textContent = n > 99 ? '99+' : n; }
+function renderCards() {
+  const due = cards.filter(isDue).length;
+  $('#dueN').textContent = due; $('#totN').textContent = cards.length;
+  $('#startRev').disabled = !due;
+  $('#startRev').textContent = due ? t('review') : t('nothingDue');
+  const q = $('#cSearch').value.trim().toLowerCase();
+  const list = cards.filter(c => !q || c.word.toLowerCase().includes(q) || (c.tr || '').toLowerCase().includes(q))
+    .sort((a, b) => (b.created || 0) - (a.created || 0));
+  $('#noCards').hidden = cards.length > 0;
+  $('#cardList').replaceChildren(...list.map(c => {
+    const d = Math.ceil(((c.due || 0) - Date.now()) / DAY);
+    return h('li', {}, [
+      h('span', { class: 'lvl l' + lvlCard(c) }),
+      speakBtn(c.word),
+      h('div', { class: 'cw', role: 'button', tabindex: '0', onclick: () => cardSheet({ card: c }), onkeydown: e => { if (e.key === 'Enter') cardSheet({ card: c }); } }, [h('b', { text: c.word }), h('span', { text: c.tr })]),
+      h('span', { class: 'when', text: d <= 0 ? t('today') : t('inDays', d) }),
+      h('button', { class: 'more', 'aria-label': t('del'), title: t('del'), text: '×', onclick: () => confirmSheet(t('removeCard', c.word), t('del'), () => removeCard(c)) })]);
+  }));
+}
+$('#cSearch').addEventListener('input', renderCards);
+$('#newCard').addEventListener('click', () => cardSheet({}));
+
+const RV = { q: [], done: 0, flipped: false };
+$('#startRev').onclick = () => {
+  RV.q = cards.filter(isDue).sort((a, b) => a.due - b.due).slice(0, 50); RV.done = 0;
+  if (!RV.q.length) return;
+  $('#review').hidden = false; document.body.style.overflow = 'hidden'; showCard();
+};
+function closeReview() { $('#review').hidden = true; document.body.style.overflow = ''; renderCards(); renderBadge(); }
+$('#revClose').onclick = closeReview;
+function showCard() {
+  const box = $('#revBody'); RV.flipped = false;
+  $('#revLeft').textContent = RV.q.length ? String(RV.q.length) : '';
+  if (!RV.q.length) {
+    box.replaceChildren(h('div', { class: 'done' }, [h('p', { text: t('sessionDone') }), h('b', { text: RV.done })]),
+      h('button', { class: 'btn primary big', text: t('close'), onclick: closeReview }));
+    indexKnown(); return;
+  }
+  const c = RV.q[0];
+  const back = h('div', { class: 'back', hidden: true }, [
+    h('p', { class: 'trl', text: c.tr }), c.gram ? h('p', { class: 'gram', text: c.gram }) : null,
+    c.exTr ? h('p', { class: 'ext', text: c.exTr }) : null]);
+  const card = h('div', { class: 'fc' }, [h('div', { class: 'word', text: c.word }), speakBtn(c.ex ? c.ex.replace(/\*\*/g, '') : c.word),
+    c.ex ? h('p', {}, marked(c.ex)) : null, back]);
+  const showB = h('button', { class: 'btn primary big', text: t('show') });
+  const grades = h('div', { class: 'grades', hidden: true }, [[0, 'again'], [2, 'good'], [3, 'easy']].map(([g, k]) =>
+    h('button', { class: 'btn g' + g, text: t(k), onclick: () => grade(g) })));
+  const flip = () => { RV.flipped = true; back.hidden = false; showB.hidden = true; grades.hidden = false; };
+  showB.onclick = flip; card.onclick = e => { if (!e.target.closest('button')) flip(); };
+  box.replaceChildren(card, h('div', { class: 'grades' }, showB), grades);
+}
+async function grade(g) {
+  const c = RV.q.shift(), now = Date.now();
+  if (g === 0) { c.reps = 0; c.ivl = 0; c.ease = Math.max(1.3, c.ease - .2); c.due = now; RV.q.push(c); }
+  else {
+    c.ivl = g === 3 ? (c.reps ? Math.round(Math.max(1, c.ivl) * c.ease * 1.3) : 4) : (c.reps === 0 ? 1 : c.reps === 1 ? 3 : Math.round(c.ivl * c.ease));
+    if (g === 3) c.ease += .15;
+    c.reps++; c.due = now + c.ivl * DAY - 36e5; RV.done++;
+  }
+  showCard();
+  Store.put('cards', c.id, c).catch(saveFail);
+}
+document.addEventListener('keydown', e => {
+  if ($('#review').hidden || !RV.q.length) return;
+  if (e.key === ' ' && !RV.flipped) { e.preventDefault(); $('#revBody .btn.primary')?.click(); }
+  else if (RV.flipped && { '1': 0, '2': 2, '3': 3 }[e.key] !== undefined) grade({ '1': 0, '2': 2, '3': 3 }[e.key]);
+});
+
+/* ============ start ============ */
+(async () => {
+  try { const s = JSON.parse(lsGet('lz-set') || 'null'); if (s) S = { ...S, ...s }; } catch {}
+  applySettings();
+  await Store.init();
+  try { const s = await Store.get('kv', 'settings'); if (s) for (const k of Object.keys(S)) if (s[k] != null) S[k] = s[k]; } catch {}
+  applySettings();
+  loadDict();
+  try { books = (await IDB.all('books')) || []; } catch { books = []; }
+  try { cards = (await Store.all('cards')) || []; } catch { cards = []; }
+  indexKnown(); renderLib(); renderBadge();
+  Store.migrate();
+  if (!books.length && !lsGet('lz-sample')) {
+    try {
+      const r = await fetch('books/zarathustra.json');
+      if (r.ok) { lsSet('lz-sample', '1'); await saveBook(await r.json()); }
+    } catch {}
+  }
+})();
+}
