@@ -426,11 +426,27 @@ const speakBtn = text => h('button', { class: 'ico', type: 'button', 'aria-label
 /* ============ UI basics ============ */
 let toastT;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
+/* --- motion helpers: play a CSS animation class; hide after an exit animation --- */
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+function play(el, cls) {
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+}
+function reveal(el, cls) { clearTimeout(el._t); el.classList.remove('out'); const was = el.hidden; el.hidden = false; if (was && cls && !reduced()) play(el, cls); }
+function conceal(el, ms = 200, done) {
+  if (el.hidden) { done?.(); return; }
+  clearTimeout(el._t);
+  if (reduced()) { el.hidden = true; done?.(); return; }
+  el.classList.add('out');
+  el._t = setTimeout(() => { el.classList.remove('out'); el.hidden = true; done?.(); }, ms);
+}
 function openSheet(nodes, modal = false) {
-  $('#sheetIn').replaceChildren(...nn([].concat(nodes))); $('#sheet').hidden = false; $('#scrim').hidden = !modal;
+  $('#sheetIn').replaceChildren(...nn([].concat(nodes)));
+  reveal($('#sheet'), 'in');
+  if (modal) reveal($('#scrim'), 'in'); else conceal($('#scrim'), 160);
   $('#sheet').setAttribute('aria-modal', String(modal)); $('#sheet').scrollTop = 0;
 }
-function closeSheet() { $('#sheet').hidden = true; $('#scrim').hidden = true; $$('#page .w.on').forEach(x => x.classList.remove('on')); }
+function closeSheet() { conceal($('#sheet'), 180); conceal($('#scrim'), 160); $$('#page .w.on').forEach(x => x.classList.remove('on')); }
 $('#scrim').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#sheet').hidden) closeSheet(); else if (!$('#review').hidden) closeReview(); } });
 function confirmSheet(msg, ok, fn) {
@@ -476,8 +492,13 @@ $('#gKey').addEventListener('change', e => { lsSet('lz-gkey', e.target.value.tri
 async function renderUsage() {
   try { const e = await navigator.storage.estimate(); $('#usage').textContent = t('usage', (e.usage / 1048576).toFixed(1)); } catch { $('#usage').textContent = ''; }
 }
+const VIEWS = ['lib', 'cards', 'set'];
+let curView = 'lib';
 function show(v) {
-  for (const k of ['lib', 'cards', 'set']) $('#v-' + k).hidden = k !== v;
+  const dir = Math.sign(VIEWS.indexOf(v) - VIEWS.indexOf(curView)); curView = v;
+  for (const k of VIEWS) $('#v-' + k).hidden = k !== v;
+  const el = $('#v-' + v); el.style.setProperty('--dx', (dir * 28) + 'px');
+  if (dir && !reduced()) play(el, 'in');
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'cards') renderCards();
   if (v === 'set') { renderUsage(); renderVoices(); }
@@ -623,7 +644,7 @@ const scroller = $('#scroller'), page = $('#page');
 async function openBook(id) {
   const b = books.find(x => x.id === id); if (!b) return;
   R.book = b; $('#rTitle').textContent = b.title;
-  $('#reader').hidden = false; document.body.style.overflow = 'hidden';
+  reveal($('#reader'), 'in'); document.body.style.overflow = 'hidden';
   try { const p = await Store.get('prog', bookKey(b)); if (p?.pos && (p.at || 0) > (b.at || 0)) Object.assign(b, { pos: p.pos, pct: p.pct, at: p.at }); } catch {}
   await loadChunk(b.pos?.c || 0, b.pos?.p || 0);
   b.opened = Date.now(); savePos(true);
@@ -681,7 +702,7 @@ function savePos(force) {
   IDB.put('books', b.id, clone(b)).catch(() => {});
   Store.put('prog', bookKey(b), { pos: b.pos, pct, at: b.at }).catch(() => {});
 }
-$('#rBack').onclick = () => { savePos(); closeSheet(); $('#reader').hidden = true; document.body.style.overflow = ''; R.book = null; renderLib(); };
+$('#rBack').onclick = () => { savePos(); closeSheet(); renderLib(); conceal($('#reader'), 220, () => { document.body.style.overflow = ''; R.book = null; }); };
 $('#rToc').onclick = () => {
   const toc = R.book?.toc || [];
   openSheet([h('h3', { class: 'trl', text: t('toc') }), h('ul', { class: 'toc' }, toc.map(e =>
@@ -946,9 +967,9 @@ const RV = { q: [], done: 0, flipped: false };
 $('#startRev').onclick = () => {
   RV.q = cards.filter(isDue).sort((a, b) => a.due - b.due).slice(0, 50); RV.done = 0;
   if (!RV.q.length) return;
-  $('#review').hidden = false; document.body.style.overflow = 'hidden'; showCard();
+  reveal($('#review'), 'in'); document.body.style.overflow = 'hidden'; showCard();
 };
-function closeReview() { $('#review').hidden = true; document.body.style.overflow = ''; renderCards(); renderBadge(); }
+function closeReview() { renderCards(); renderBadge(); conceal($('#review'), 220, () => { document.body.style.overflow = ''; }); }
 $('#revClose').onclick = closeReview;
 function showCard() {
   const box = $('#revBody'); RV.flipped = false;
@@ -959,17 +980,24 @@ function showCard() {
     indexKnown(); return;
   }
   const c = RV.q[0];
-  const back = h('div', { class: 'back', hidden: true }, [
+  const exPlain = c.ex ? c.ex.replace(/\*\*/g, '') : c.word;
+  const front = h('div', { class: 'fc face' }, [h('div', { class: 'word', text: c.word }), speakBtn(exPlain), c.ex ? h('p', {}, marked(c.ex)) : null]);
+  const backF = h('div', { class: 'fc face back' }, [
+    h('div', { class: 'word sm', text: c.word }), speakBtn(exPlain),
     h('p', { class: 'trl', text: c.tr }), c.gram ? h('p', { class: 'gram', text: c.gram }) : null,
-    c.exTr ? h('p', { class: 'ext', text: c.exTr }) : null]);
-  const card = h('div', { class: 'fc' }, [h('div', { class: 'word', text: c.word }), speakBtn(c.ex ? c.ex.replace(/\*\*/g, '') : c.word),
-    c.ex ? h('p', {}, marked(c.ex)) : null, back]);
+    c.ex ? h('p', {}, marked(c.ex)) : null, c.exTr ? h('p', { class: 'ext', text: c.exTr }) : null]);
+  const flipper = h('div', { class: 'flip' }, [front, backF]);
+  const card = h('div', { class: 'card3d' }, flipper);
   const showB = h('button', { class: 'btn primary big', text: t('show') });
   const grades = h('div', { class: 'grades', hidden: true }, [[0, 'again'], [2, 'good'], [3, 'easy']].map(([g, k]) =>
     h('button', { class: 'btn g' + g, text: t(k), onclick: () => grade(g) })));
-  const flip = () => { RV.flipped = true; back.hidden = false; showB.hidden = true; grades.hidden = false; };
+  const flip = () => {
+    if (RV.flipped) return;
+    RV.flipped = true; flipper.classList.add('flipped'); showB.parentNode.hidden = true; reveal(grades, 'in');
+  };
   showB.onclick = flip; card.onclick = e => { if (!e.target.closest('button')) flip(); };
   box.replaceChildren(card, h('div', { class: 'grades' }, showB), grades);
+  if (!reduced()) play(card, 'in');
 }
 async function grade(g) {
   const c = RV.q.shift(), now = Date.now();
@@ -979,7 +1007,9 @@ async function grade(g) {
     if (g === 3) c.ease += .15;
     c.reps++; c.due = now + c.ivl * DAY - 36e5; RV.done++;
   }
-  showCard();
+  const cur = $('#revBody .card3d');
+  if (cur && !reduced()) { $$('#revBody .grades button').forEach(b => b.disabled = true); cur.classList.add(g === 0 ? 'outR' : 'outL'); setTimeout(showCard, 200); }
+  else showCard();
   Store.put('cards', c.id, c).catch(saveFail);
 }
 document.addEventListener('keydown', e => {
