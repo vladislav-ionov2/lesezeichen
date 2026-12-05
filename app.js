@@ -34,6 +34,7 @@ const T = {
   ru: {
     all: 'Все', weak: 'Плохо', medium: 'Средне', strong: 'Хорошо', lvlTitle: 'Примерный уровень книги (оценка ИИ, с запасом)',
     modeL: 'Чтение', modePages: 'Страницы', modeScroll: 'Прокрутка', pageOf: 'стр. %s из %s', wordLvl: 'Сложность слова (по частоте в немецком языке)',
+    alignL: 'Выравнивание', alignJ: 'По ширине', alignL2: 'По левому краю',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -78,6 +79,7 @@ const T = {
   en: {
     all: 'All', weak: 'Weak', medium: 'Medium', strong: 'Known', lvlTitle: 'Estimated book level (AI estimate, on the strict side)',
     modeL: 'Reading', modePages: 'Pages', modeScroll: 'Scroll', pageOf: 'p. %s of %s', wordLvl: 'Word difficulty (by how common it is in German)',
+    alignL: 'Alignment', alignJ: 'Justified', alignL2: 'Left',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -122,6 +124,7 @@ const T = {
   uk: {
     all: 'Усі', weak: 'Погано', medium: 'Середньо', strong: 'Добре', lvlTitle: 'Орієнтовний рівень книжки (оцінка ШІ, із запасом)',
     modeL: 'Читання', modePages: 'Сторінки', modeScroll: 'Прокручування', pageOf: 'с. %s з %s', wordLvl: 'Складність слова (за частотою в німецькій мові)',
+    alignL: 'Вирівнювання', alignJ: 'По ширині', alignL2: 'По лівому краю',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -164,7 +167,7 @@ const T = {
     pos: { n: 'ім.', v: 'дієслово', adj: 'прикм.', adv: 'присл.', prep: 'прийм.', pron: 'займ.', conj: 'спол.', num: 'числ.', int: 'вигук', art: 'артикль', ptcl: 'частка' }
   }
 };
-let S = { lang: 'en', size: 20, font: 'serif', lh: 1.7, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true };
+let S = { lang: 'en', size: 20, font: 'serif', lh: 1.7, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, rf: 'literata', just: true };
 const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
 const LNAME = () => ({ en: 'English', ru: 'Russian', uk: 'Ukrainian' })[S.lang] || 'English';
 
@@ -440,6 +443,28 @@ $('#voiceTest').addEventListener('click', () => speak('Guten Morgen! Wie geht es
 const icoSpeak = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = '<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'; return s; };
 const speakBtn = text => h('button', { class: 'ico', type: 'button', 'aria-label': t('listen'), title: t('listen'), onclick: e => { e.stopPropagation(); speak(typeof text === 'function' ? text() : text); } }, icoSpeak());
 
+/* ============ reading fonts (free Google Fonts; loaded only when chosen) ============ */
+const FONTS = {
+  literata: { name: 'Literata', css: "'Literata',Georgia,serif" },
+  merri: { name: 'Merriweather', css: "'Merriweather',Georgia,serif", q: 'Merriweather:ital,wght@0,400;0,700;1,400' },
+  ptserif: { name: 'PT Serif', css: "'PT Serif',Georgia,serif", q: 'PT+Serif:ital,wght@0,400;0,700;1,400' },
+  source: { name: 'Source Serif', css: "'Source Serif 4',Georgia,serif", q: 'Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400' },
+  alegreya: { name: 'Alegreya', css: "'Alegreya',Georgia,serif", q: 'Alegreya:ital,wght@0,400;0,700;1,400' },
+  onest: { name: 'Onest', css: "'Onest',system-ui,sans-serif" }
+};
+const fontLoaded = new Set(['literata', 'onest']);
+function useFont(id) {
+  const f = FONTS[id] || FONTS.literata;
+  if (f.q && !fontLoaded.has(id)) {
+    fontLoaded.add(id);
+    document.head.append(h('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${f.q}&display=swap` }));
+  }
+  document.documentElement.style.setProperty('--rfont', f.css);
+}
+const fontPicker = () => h('div', { class: 'fonts' }, Object.entries(FONTS).map(([id, f]) =>
+  h('button', { type: 'button', class: 'fontb' + (S.rf === id ? ' on' : ''), style: `font-family:${f.css}`, onclick: ev => {
+    S.rf = id; saveSettings(); relayout(); $$('.fontb', ev.target.closest('.fonts')).forEach(x => x.classList.toggle('on', x === ev.currentTarget)); } }, [h('b', { text: 'Ag' }), f.name])));
+
 /* ============ UI basics ============ */
 let toastT;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
@@ -486,10 +511,11 @@ function applySettings() {
   const r = document.documentElement;
   r.style.setProperty('--fs', S.size + 'px'); r.style.setProperty('--lh', S.lh);
   r.dataset.skin = S.skin; lsSet('lz-skin', S.skin);
-  $('#page').classList.toggle('sans', S.font === 'sans');
+  useFont(S.rf); $('#page').classList.toggle('just', !!S.just);
+  const fb = $('#fontBox'); if (fb) fb.replaceWith(Object.assign(fontPicker(), { id: 'fontBox' }));
   $('#page').classList.toggle('hl', !!S.hl);
   $('#szOut').textContent = S.size;
-  for (const [id, val] of [['#segLang', S.lang], ['#segFont', S.font], ['#segLh', String(S.lh)], ['#segSkin', S.skin], ['#segHl', S.hl ? '1' : '0'], ['#segAi', S.aiP === 'gemini' ? 'gemini' : 'auto']])
+  for (const [id, val] of [['#segLang', S.lang], ['#segLh', String(S.lh)], ['#segSkin', S.skin], ['#segHl', S.hl ? '1' : '0'], ['#segAi', S.aiP === 'gemini' ? 'gemini' : 'auto']])
     $$(id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === val));
   applyLang();
 }
@@ -498,7 +524,7 @@ function saveSettings() { applySettings(); clearTimeout(setT); setT = setTimeout
 function setFont(d) { S.size = Math.max(14, Math.min(32, S.size + d)); saveSettings(); relayout(); }
 function relayout() { if (P.on && R.book && !$('#reader').hidden) requestAnimationFrame(() => { const p = R.p; layoutPages(); goPage(pageOfPara(p), false); }); }
 $$('#segLang button').forEach(b => b.onclick = () => { S.lang = b.dataset.v; saveSettings(); loadDict(); renderLib(); renderCards(); });
-$$('#segFont button').forEach(b => b.onclick = () => { S.font = b.dataset.v; saveSettings(); });
+$('#fontBox').replaceWith(Object.assign(fontPicker(), { id: 'fontBox' }));
 $$('#segLh button').forEach(b => b.onclick = () => { S.lh = +b.dataset.v; saveSettings(); });
 $$('#segSkin button').forEach(b => b.onclick = () => { S.skin = b.dataset.v; saveSettings(); });
 $$('#segHl button').forEach(b => b.onclick = () => { S.hl = b.dataset.v === '1'; saveSettings(); });
@@ -695,6 +721,7 @@ async function saveBook(book) {
 /* ============ reader ============ */
 const R = { book: null, c: 0, p: 0, paras: [], saveT: 0 };
 const scroller = $('#scroller'), page = $('#page');
+page.lang = 'de';
 async function openBook(id) {
   const b = books.find(x => x.id === id); if (!b) return;
   R.book = b; $('#rTitle').textContent = b.title;
@@ -776,6 +803,11 @@ function goPage(i, animate = true) {
   pageInfo();
   clearTimeout(R.saveT); R.saveT = setTimeout(savePos, 1500);
 }
+function chapterNow() {
+  let name = '';
+  for (const e of R.book?.toc || []) { if (e.c < R.c || (e.c === R.c && e.p <= R.p)) name = e.t; else break; }
+  return name;
+}
 function pageInfo() {
   const b = R.book; if (!b) return;
   const lens = b.lens || [], tot = lens.reduce((a, x) => a + x, 0), here = lens[R.c] || 1;
@@ -783,7 +815,7 @@ function pageInfo() {
   const cur = Math.round(before / cpp) + P.i + 1, all = Math.max(cur, Math.round(tot / cpp));
   const pct = Math.min(100, (R.c + (P.i + 1) / P.n) / b.n * 100);
   $('#rProg').style.width = pct + '%';
-  $('#rPct').textContent = Math.round(pct) + '%';
+  $('#rPct').textContent = [Math.round(pct) + '%', chapterNow()].filter(Boolean).join(' — ');
   $('#pageNo').textContent = tot ? t('pageOf', cur, all) : `${P.i + 1} / ${P.n}`;
 }
 async function ensureLens(b) {
@@ -832,7 +864,7 @@ function trackPos() {
   R.p = lo;
   const pct = Math.min(100, (R.c + lo / ps.length) / R.book.n * 100);
   $('#rProg').style.width = pct + '%';
-  $('#rPct').textContent = Math.round(pct) + '%' + (R.book.n > 1 ? ' · ' + t('part', R.c + 1, R.book.n) : '');
+  $('#rPct').textContent = [Math.round(pct) + '%', chapterNow()].filter(Boolean).join(' — ');
   clearTimeout(R.saveT); R.saveT = setTimeout(savePos, 2500);
 }
 let scrollRaf = 0;
@@ -862,7 +894,8 @@ $('#rAa').onclick = () => {
     h('div', { class: 'row' }, [h('span', { text: t('textSize') }), h('div', { class: 'seg' }, [
       h('button', { text: 'A−', onclick: () => { setFont(-1); out.textContent = S.size; } }), out,
       h('button', { text: 'A+', onclick: () => { setFont(1); out.textContent = S.size; } })])]),
-    h('div', { class: 'row' }, [h('span', { text: t('fontL') }), segOf([['serif', t('serif')], ['sans', t('sans')]], () => S.font, v => S.font = v)]),
+    h('div', { class: 'row col' }, [h('span', { text: t('fontL') }), fontPicker()]),
+    h('div', { class: 'row' }, [h('span', { text: t('alignL') }), segOf([[true, t('alignJ')], [false, t('alignL2')]], () => !!S.just, v => { S.just = v; relayout(); })]),
     h('div', { class: 'row' }, [h('span', { text: t('modeL') }), segOf([[true, t('modePages')], [false, t('modeScroll')]], () => !!S.pages, v => { S.pages = v; setTimeout(setMode, 0); })]),
     h('div', { class: 'row' }, [h('span', { text: t('hlL') }), segOf([[true, t('on')], [false, t('off')]], () => S.hl, v => S.hl = v)])
   ], true);
@@ -1181,6 +1214,7 @@ document.addEventListener('keydown', e => {
 /* ============ start ============ */
 (async () => {
   try { const s = JSON.parse(lsGet('lz-set') || 'null'); if (s) S = { ...S, ...s }; } catch {}
+  if (S.font === 'sans' && !lsGet('lz-set')?.includes('"rf"')) S.rf = 'onest';
   applySettings();
   await Store.init();
   try { const s = await Store.get('kv', 'settings'); if (s) for (const k of Object.keys(S)) if (s[k] != null) S[k] = s[k]; } catch {}
