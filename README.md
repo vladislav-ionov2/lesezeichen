@@ -34,6 +34,7 @@ The app is a static web page written in plain HTML, CSS and JavaScript. There is
 
 ```
 index.html      page structure
+manifest.webmanifest, icons/   app name and icons for the home screen
 style.css       layout and themes
 app.js          all application logic
 dict/           offline dictionaries and word-form tables (+ licenses)
