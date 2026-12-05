@@ -11,11 +11,13 @@ A small reader for German books that I built for my own use. I wanted to read re
 ## What it does
 
 - **Your own books.** Upload EPUB (without DRM) or plain-text files. *Also sprach Zarathustra* is included so there is something to read right away.
-- **Tap a word** to see its dictionary form, part of speech, pronunciation (IPA) and translation. Lookups use an offline dictionary, so they are instant, free and work without internet.
+- **Page turning** like a real book (swipe, tap the edges or use the arrow keys) with page numbers, or continuous scrolling if you prefer.
+- **Tap a word** to see its dictionary form, part of speech, pronunciation (IPA), difficulty level (A1–C2) and translation. Lookups use an offline dictionary, so they are instant, free and work without internet.
 - **Real German grammar.** Inflected forms are traced back to the dictionary form: *Träumen* → *der Traum*, *ging* → *gehen*. Separable verbs are put back together from the sentence: in *„Er fing an zu weinen“*, tapping *fing* gives *anfangen*. Compound nouns are split when the whole word is missing: *Haustür* → *Haus + Tür*.
 - **Sentence translation** of the current sentence or any selected text, done by an AI. This is optional.
 - **Flashcards** with spaced repetition. Make cards from the book or by hand. The example sentence can come from the book itself, from the AI, or be your own.
-- **Highlighting.** Words that are already in your cards are marked in the text: yellow while you are learning them, green once you know them.
+- **Highlighting.** Words from your cards are marked in the text by how well you know them: red (new or forgotten), yellow (learning), green (known).
+- **Book level.** Each book gets an estimated CEFR level (A1–C2) on its cover, judged by the AI from samples of the text.
 - **Comfortable reading:** sepia, light and dark themes, adjustable text size and fonts, a table of contents, saved reading position, and text-to-speech with a choice of German voices.
 - **English, Ukrainian or Russian interface**, with the translation language to match. Each language has its own offline dictionary; words a smaller dictionary lacks are looked up in the English one.
 
@@ -68,6 +70,7 @@ This is a personal project. I came up with the idea and the feature list, made t
 - German–Russian dictionary: [FreeDict](https://freedict.org/) + [WikDict](https://www.wikdict.com/), based on Wiktionary, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - German–English dictionary: [Ding](https://dict.tu-chemnitz.de/) via FreeDict, GNU GPL. Details in [`dict/LICENSES.md`](dict/LICENSES.md).
 - German–Ukrainian dictionary: [Linguisto](https://sourceforge.net/projects/linguisto-de-uk/) by Volodymyr Vlad, Creative Commons Attribution.
+- Word difficulty: estimated from the German frequency data of [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0).
 - Word forms: derived from the lemma data of [simplemma](https://github.com/adbar/simplemma) (MIT).
 - Built-in book: Friedrich Nietzsche, *Also sprach Zarathustra* (1883–1885), public domain, text from [Project Gutenberg #7205](https://www.gutenberg.org/ebooks/7205).
 - [JSZip](https://stuk.github.io/jszip/) (MIT), loaded from cdnjs.

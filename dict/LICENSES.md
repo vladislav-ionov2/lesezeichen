@@ -27,3 +27,7 @@ License: Creative Commons Attribution. Converted from the Slob file; pronunciati
 ## forms-ru.json, forms-en.json, forms-uk.json
 
 Word-form → dictionary-form tables derived from the German lemma data of simplemma 2.0.0 (https://github.com/adbar/simplemma, MIT License). simplemma credits its German data to Wiktionary/Kaikki and other open sources. See its `licenses` folder for details.
+
+## levels.json
+
+Word difficulty levels (A1–C1; words not listed count as C2), estimated from word frequencies in the German data of wordfreq 3.1.1 (https://github.com/rspeer/wordfreq) by Robyn Speer. wordfreq's data is licensed under Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); this derived file is shared under the same license.

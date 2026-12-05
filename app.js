@@ -33,6 +33,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const T = {
   ru: {
     all: 'Все', weak: 'Плохо', medium: 'Средне', strong: 'Хорошо', lvlTitle: 'Примерный уровень книги (оценка ИИ, с запасом)',
+    modeL: 'Чтение', modePages: 'Страницы', modeScroll: 'Прокрутка', pageOf: 'стр. %s из %s', wordLvl: 'Сложность слова (по частоте в немецком языке)',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -76,6 +77,7 @@ const T = {
   },
   en: {
     all: 'All', weak: 'Weak', medium: 'Medium', strong: 'Known', lvlTitle: 'Estimated book level (AI estimate, on the strict side)',
+    modeL: 'Reading', modePages: 'Pages', modeScroll: 'Scroll', pageOf: 'p. %s of %s', wordLvl: 'Word difficulty (by how common it is in German)',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -119,6 +121,7 @@ const T = {
   },
   uk: {
     all: 'Усі', weak: 'Погано', medium: 'Середньо', strong: 'Добре', lvlTitle: 'Орієнтовний рівень книжки (оцінка ШІ, із запасом)',
+    modeL: 'Читання', modePages: 'Сторінки', modeScroll: 'Прокручування', pageOf: 'с. %s з %s', wordLvl: 'Складність слова (за частотою в німецькій мові)',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -161,7 +164,7 @@ const T = {
     pos: { n: 'ім.', v: 'дієслово', adj: 'прикм.', adv: 'присл.', prep: 'прийм.', pron: 'займ.', conj: 'спол.', num: 'числ.', int: 'вигук', art: 'артикль', ptcl: 'частка' }
   }
 };
-let S = { lang: 'en', size: 20, font: 'serif', lh: 1.7, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite' };
+let S = { lang: 'en', size: 20, font: 'serif', lh: 1.7, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true };
 const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
 const LNAME = () => ({ en: 'English', ru: 'Russian', uk: 'Ukrainian' })[S.lang] || 'English';
 
@@ -257,7 +260,18 @@ const DICT = { ru: null, en: null, uk: null }, FORMSL = { ru: null, en: null, uk
 const DICT_V = 1;
 const dictReady = () => !!(DICT[S.lang] || DICT.en);
 async function fetchJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
+let LEVELS = null;
+async function loadLevels() { if (LEVELS) return; try { LEVELS = await fetchJSON('dict/levels.json'); } catch { LEVELS = {}; } }
+/* CEFR guess for a word from how common it is; words outside the list count as C2 */
+function wordLevel(head) {
+  if (!LEVELS || !head) return '';
+  const b = head.replace(/^(der|die|das|sich)\s+/i, '');
+  const n = LEVELS[b] || LEVELS[b.toLowerCase()] || LEVELS[b[0].toUpperCase() + b.slice(1)] || 6;
+  return ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'][n - 1];
+}
+const lvlPill = head => { const l = wordLevel(head); return l ? h('span', { class: 'wlvl wl' + l[0], title: t('wordLvl'), text: l }) : null; };
 async function loadDict(lang = S.lang) {
+  loadLevels();
   if (DICT[lang] || DSTATE[lang] === 'loading' || DSTATE[lang] === 'missing') return;
   DSTATE[lang] = 'loading'; renderDictNote();
   try {
@@ -449,7 +463,7 @@ function openSheet(nodes, modal = false) {
   if (modal) reveal($('#scrim'), 'enter'); else conceal($('#scrim'), 160);
   $('#sheet').setAttribute('aria-modal', String(modal)); $('#sheet').scrollTop = 0;
 }
-function closeSheet() { conceal($('#sheet'), 180); conceal($('#scrim'), 160); $$('#page .w.on').forEach(x => x.classList.remove('on')); }
+function closeSheet() { clip.style.transform = ''; conceal($('#sheet'), 180); conceal($('#scrim'), 160); $$('#page .w.on').forEach(x => x.classList.remove('on')); }
 $('#scrim').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#sheet').hidden) closeSheet(); else if (!$('#review').hidden) closeReview(); } });
 function confirmSheet(msg, ok, fn) {
@@ -481,7 +495,8 @@ function applySettings() {
 }
 let setT;
 function saveSettings() { applySettings(); clearTimeout(setT); setT = setTimeout(() => { lsSet('lz-set', JSON.stringify(S)); Store.put('kv', 'settings', { v: 2, ...S }).catch(saveFail); }, 800); }
-function setFont(d) { S.size = Math.max(14, Math.min(32, S.size + d)); saveSettings(); }
+function setFont(d) { S.size = Math.max(14, Math.min(32, S.size + d)); saveSettings(); relayout(); }
+function relayout() { if (P.on && R.book && !$('#reader').hidden) requestAnimationFrame(() => { const p = R.p; layoutPages(); goPage(pageOfPara(p), false); }); }
 $$('#segLang button').forEach(b => b.onclick = () => { S.lang = b.dataset.v; saveSettings(); loadDict(); renderLib(); renderCards(); });
 $$('#segFont button').forEach(b => b.onclick = () => { S.font = b.dataset.v; saveSettings(); });
 $$('#segLh button').forEach(b => b.onclick = () => { S.lh = +b.dataset.v; saveSettings(); });
@@ -685,6 +700,7 @@ async function openBook(id) {
   R.book = b; $('#rTitle').textContent = b.title;
   reveal($('#reader'), 'enter'); document.body.style.overflow = 'hidden';
   try { const p = await Store.get('prog', bookKey(b)); if (p?.pos && (p.at || 0) > (b.at || 0)) Object.assign(b, { pos: p.pos, pct: p.pct, at: p.at }); } catch {}
+  await ensureLens(b);
   await loadChunk(b.pos?.c || 0, b.pos?.p || 0);
   b.opened = Date.now(); savePos(true);
 }
@@ -719,8 +735,96 @@ async function loadChunk(c, p = 0) {
     : h('p', { class: 'fin', text: '— ' + t('endBook') + ' —' }));
   page.replaceChildren(frag);
   const target = R.paras[Math.min(p, R.paras.length - 1)];
+  if (P.on) { await nextFrame(); layoutPages(); goPage(p === 'last' ? P.n - 1 : pageOfPara(Math.min(p, R.paras.length - 1)), false); return; }
   requestAnimationFrame(() => { scroller.scrollTop = p > 0 && target ? target.offsetTop - 16 : 0; trackPos(); });
 }
+
+/* ============ page mode: the chapter is laid out in CSS columns, one column per page ============ */
+const P = { on: false, i: 0, n: 1, w: 0, starts: [], drag: null, lastWheel: 0 };
+const clip = $('#clip');
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+function setMode() {
+  P.on = !!S.pages;
+  $('#reader').classList.toggle('paged', P.on);
+  if (R.book && !$('#reader').hidden) loadChunk(R.c, R.p);
+}
+function layoutPages() {
+  const W = clip.clientWidth, H = scroller.clientHeight - 40;
+  const G = Math.round(Math.max(18, Math.min(44, W * .06)));
+  page.style.setProperty('--pw', (W - 2 * G) + 'px'); page.style.setProperty('--gap', (2 * G) + 'px');
+  page.style.setProperty('--ph', H + 'px'); page.style.setProperty('--g', G + 'px');
+  P.w = W;
+  page.style.transition = 'none'; page.style.transform = 'none';
+  const left = page.getBoundingClientRect().left;
+  const at = el => { const r = el.getClientRects()[0]; return r ? Math.max(0, Math.floor((r.left - left + 2) / W)) : 0; };
+  P.starts = R.paras.map(at);
+  let last = page.lastElementChild;
+  while (last && !last.getClientRects().length) last = last.previousElementSibling;
+  const rs = last ? last.getClientRects() : [];
+  const byRect = rs.length ? Math.floor((rs[rs.length - 1].left - left + 2) / W) + 1 : 1;
+  P.n = Math.max(1, byRect, Math.round(page.scrollWidth / W));
+}
+function pageOfPara(i) { return P.starts[Math.max(0, i)] || 0; }
+function paraOfPage(pg) { let lo = 0, hi = P.starts.length - 1, r = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (P.starts[m] <= pg) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+function goPage(i, animate = true) {
+  if (i < 0) { if (R.c > 0) loadChunk(R.c - 1, 'last'); else goPage(0); return; }
+  if (i >= P.n) { if (R.c < R.book.n - 1) loadChunk(R.c + 1, 0); else goPage(P.n - 1); return; }
+  P.i = i;
+  page.style.transition = animate && !reduced() ? 'transform .42s cubic-bezier(.22,.8,.25,1)' : 'none';
+  page.style.transform = `translateX(${-i * P.w}px)`;
+  R.p = paraOfPage(i);
+  pageInfo();
+  clearTimeout(R.saveT); R.saveT = setTimeout(savePos, 1500);
+}
+function pageInfo() {
+  const b = R.book; if (!b) return;
+  const lens = b.lens || [], tot = lens.reduce((a, x) => a + x, 0), here = lens[R.c] || 1;
+  const cpp = here / P.n, before = lens.slice(0, R.c).reduce((a, x) => a + x, 0);
+  const cur = Math.round(before / cpp) + P.i + 1, all = Math.max(cur, Math.round(tot / cpp));
+  const pct = Math.min(100, (R.c + (P.i + 1) / P.n) / b.n * 100);
+  $('#rProg').style.width = pct + '%';
+  $('#rPct').textContent = Math.round(pct) + '%';
+  $('#pageNo').textContent = tot ? t('pageOf', cur, all) : `${P.i + 1} / ${P.n}`;
+}
+async function ensureLens(b) {
+  if (b.lens?.length === b.n) return;
+  const lens = [];
+  for (let i = 0; i < b.n; i++) { const d = await IDB.get('chunks', b.id + '_' + i).catch(() => null); lens.push(d?.t?.length || 0); }
+  b.lens = lens; IDB.put('books', b.id, clone(b)).catch(() => {});
+}
+/* swipe and tap zones */
+clip.addEventListener('pointerdown', e => {
+  if (!P.on || e.button > 0) return;
+  P.drag = { x: e.clientX, y: e.clientY, t: Date.now(), dx: 0, moving: false };
+});
+clip.addEventListener('pointermove', e => {
+  const d = P.drag; if (!d) return;
+  d.dx = e.clientX - d.x; const dy = e.clientY - d.y;
+  if (!d.moving && Math.abs(d.dx) > 10 && Math.abs(d.dx) > Math.abs(dy) * 1.3) { d.moving = true; page.style.transition = 'none'; }
+  if (d.moving) page.style.transform = `translateX(${-P.i * P.w + d.dx}px)`;
+});
+const endDrag = () => {
+  const d = P.drag; P.drag = null; if (!d || !d.moving) return;
+  P.suppressClick = true; setTimeout(() => P.suppressClick = false, 50);
+  const fast = Math.abs(d.dx) / Math.max(1, Date.now() - d.t) > .45;
+  if (Math.abs(d.dx) > P.w * .18 || (fast && Math.abs(d.dx) > 24)) goPage(P.i + (d.dx < 0 ? 1 : -1)); else goPage(P.i);
+};
+clip.addEventListener('pointerup', endDrag); clip.addEventListener('pointercancel', endDrag);
+clip.addEventListener('wheel', e => {
+  if (!P.on) return;
+  e.preventDefault();
+  const now = Date.now(); if (now - P.lastWheel < 450) return;
+  const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  if (Math.abs(v) < 12) return;
+  P.lastWheel = now; goPage(P.i + (v > 0 ? 1 : -1));
+}, { passive: false });
+document.addEventListener('keydown', e => {
+  if (!P.on || $('#reader').hidden || !$('#sheet').hidden || /input|textarea|select/i.test(e.target.tagName)) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); goPage(P.i + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); goPage(P.i - 1); }
+});
+let resizeT;
+addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (P.on && R.book && !$('#reader').hidden) { const p = R.p; layoutPages(); goPage(pageOfPara(p), false); } }, 150); });
 function trackPos() {
   const top = scroller.scrollTop + 40, ps = R.paras; if (!ps.length || !R.book) return;
   let lo = 0, hi = ps.length - 1;
@@ -759,6 +863,7 @@ $('#rAa').onclick = () => {
       h('button', { text: 'A−', onclick: () => { setFont(-1); out.textContent = S.size; } }), out,
       h('button', { text: 'A+', onclick: () => { setFont(1); out.textContent = S.size; } })])]),
     h('div', { class: 'row' }, [h('span', { text: t('fontL') }), segOf([['serif', t('serif')], ['sans', t('sans')]], () => S.font, v => S.font = v)]),
+    h('div', { class: 'row' }, [h('span', { text: t('modeL') }), segOf([[true, t('modePages')], [false, t('modeScroll')]], () => !!S.pages, v => { S.pages = v; setTimeout(setMode, 0); })]),
     h('div', { class: 'row' }, [h('span', { text: t('hlL') }), segOf([[true, t('on')], [false, t('off')]], () => S.hl, v => S.hl = v)])
   ], true);
 };
@@ -767,9 +872,17 @@ $('#rAa').onclick = () => {
 page.addEventListener('click', e => {
   const sel = getSelection();
   if (sel && !sel.isCollapsed && sel.toString().trim()) return;
+  if (P.suppressClick) return;
   const w = e.target.closest('.w');
-  if (w) openWord(w); else if (!$('#sheet').hidden) closeSheet();
+  if (w) { openWord(w); return; }
+  if (!$('#sheet').hidden) { closeSheet(); return; }
+  if (P.on && !e.target.closest('button')) {
+    const r = clip.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    if (x < .3) goPage(P.i - 1); else if (x > .7) goPage(P.i + 1);
+  }
 });
+$('#pgPrev').onclick = () => goPage(P.i - 1);
+$('#pgNext').onclick = () => goPage(P.i + 1);
 const SENT_RE = /[^.!?…]+(?:[.!?…]+["»«“”'’)]*|$)\s*/g;
 function sentenceAt(el, w) {
   const text = el.textContent;
@@ -784,7 +897,9 @@ function openWord(w) {
   wordSheet(w.textContent, sentenceAt(w.parentElement, w), R.book?.title || '');
   requestAnimationFrame(() => {
     const sh = $('#sheet').getBoundingClientRect(), r = w.getBoundingClientRect();
-    if (r.bottom > sh.top - 12) scroller.scrollBy({ top: r.bottom - sh.top + 60, behavior: 'smooth' });
+    if (r.bottom <= sh.top - 12) return;
+    if (P.on) clip.style.transform = `translateY(${-Math.min(r.top - 70, r.bottom - sh.top + 40)}px)`;
+    else scroller.scrollBy({ top: r.bottom - sh.top + 60, behavior: 'smooth' });
   });
 }
 function wordSheet(word, sent, src) {
@@ -810,7 +925,7 @@ function wordSheet(word, sent, src) {
     askJSON(pWord(word, sent), `${S.lang}|w|${word}|${sent}`).then(r => {
       if (r.german === false && !r.translation) { aiBox.replaceChildren(h('p', { class: 'err', text: t('notFound') })); return; }
       const lemma = String(r.lemma || word);
-      if (auto) { title.textContent = lemma; if (lemma.toLowerCase() !== word.toLowerCase()) orig.textContent = word; }
+      if (auto) { title.replaceChildren(...nn([lemma, lvlPill(lemma)])); if (lemma.toLowerCase() !== word.toLowerCase()) orig.textContent = word; }
       if (auto || !info.tr) info = { ...info, word: lemma, tr: r.translation || '', pos: r.pos || '', gram: r.gram || '' };
       aiBox.replaceChildren(...nn([
         auto ? null : h('p', { class: 'src', text: '✦ ' + t('aiLabel') }),
@@ -825,7 +940,7 @@ function wordSheet(word, sent, src) {
     const e = dictLookup(word, sent);
     if (!e) { body.replaceChildren(h('p', { class: 'muted', text: t('notInDict') })); setAdd(); return false; }
     const head = headWithArt(e);
-    title.replaceChildren(...nn([head, e.ipa ? h('span', { class: 'ipa', text: ` [${e.ipa}]` }) : null]));
+    title.replaceChildren(...nn([head, e.ipa ? h('span', { class: 'ipa', text: ` [${e.ipa}]` }) : null, lvlPill(e.head)]));
     if (e.head.toLowerCase() !== word.toLowerCase()) orig.textContent = word;
     info = { ...info, word: head, tr: e.tr.split(/;\s*/)[0], pos: posName(e.pos), gram: e.gram };
     body.replaceChildren(...nn([
@@ -1069,7 +1184,7 @@ document.addEventListener('keydown', e => {
   applySettings();
   await Store.init();
   try { const s = await Store.get('kv', 'settings'); if (s) for (const k of Object.keys(S)) if (s[k] != null) S[k] = s[k]; } catch {}
-  applySettings();
+  applySettings(); setMode();
   loadDict();
   try { books = (await IDB.all('books')) || []; } catch { books = []; }
   try { cards = (await Store.all('cards')) || []; } catch { cards = []; }

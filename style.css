@@ -207,3 +207,22 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 .flip>.face{grid-area:1/1;max-width:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
 .flip>.face.back{transform:rotateY(180deg);cursor:default}
 .fc .word.sm{font-size:clamp(24px,6vw,32px)}
+
+/* ---- word difficulty pill ---- */
+.wlvl{display:inline-block;vertical-align:middle;margin-left:8px;padding:1px 7px;border-radius:8px;font:700 12px/18px var(--ui);letter-spacing:.02em;border:1.5px solid currentColor}
+.wlA{color:var(--green)}.wlB{color:color-mix(in srgb,var(--hl) 55%,var(--ink))}.wlC{color:var(--red)}
+/* ---- stronger word colours in the sepia theme ---- */
+:root[data-skin=sepia] #page.hl .w.l1{background:rgb(196 70 46/.30);box-shadow:inset 0 -2px 0 rgb(176 58 36/.75)}
+:root[data-skin=sepia] #page.hl .w.l2{background:rgb(236 178 30/.42);box-shadow:inset 0 -2px 0 rgb(200 140 10/.8)}
+:root[data-skin=sepia] #page.hl .w.l3{background:rgb(104 150 50/.30);box-shadow:inset 0 -2px 0 rgb(80 125 35/.75)}
+/* ---- page mode ---- */
+#clip{position:relative;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+#pageBar{display:none}
+#reader.paged #scroller{overflow:hidden;display:flex;flex-direction:column}
+#reader.paged #clip{flex:1;width:100%;max-width:760px;margin:0 auto;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:text;-webkit-user-select:text}
+#reader.paged #page{max-width:none;margin:0;height:var(--ph);padding:22px var(--g) 0;columns:var(--pw) auto;column-gap:var(--gap);column-fill:auto;will-change:transform}
+#reader.paged #page .pnav{display:none}
+#reader.paged #page p{orphans:2;widows:2}
+#reader.paged #page h2{break-after:avoid;margin-top:.4em}
+#reader.paged #pageBar{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;padding-bottom:var(--sab);color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+#pageBar .ico{width:40px;height:40px}
