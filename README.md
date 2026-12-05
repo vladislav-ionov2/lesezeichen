@@ -18,6 +18,7 @@ A small reader for German books that I built for my own use. I wanted to read re
 - **Flashcards** with spaced repetition. Make cards from the book or by hand. The example sentence can come from the book itself, from the AI, or be your own.
 - **Highlighting.** Words from your cards are marked in the text by how well you know them: red (new or forgotten), yellow (learning), green (known).
 - **Book level.** Each book gets an estimated CEFR level (A1–C2) on its cover, judged by the AI from samples of the text.
+- **Backup to a file.** Cards, reading progress, settings and books can be saved into one file on the device and restored later, even after the browser data has been cleared.
 - **Comfortable reading:** sepia, light and dark themes, adjustable text size and fonts, a table of contents, saved reading position, and text-to-speech with a choice of German voices.
 - **English, Ukrainian or Russian interface**, with the translation language to match. Each language has its own offline dictionary; words a smaller dictionary lacks are looked up in the English one.
 
@@ -31,7 +32,7 @@ The app is a static web page written in plain HTML, CSS and JavaScript. There is
 | Word lookup | 1. The word is mapped to its dictionary form with a table of German word forms (about 370,000 for the English dictionary, 90,000 for the Russian one). 2. Particles later in the same clause are checked to find separable verbs. 3. The dictionary is searched, then a compound split is tried. |
 | Dictionaries | Open dictionaries (FreeDict/WikDict, Ding) converted from StarDict format into compact JSON. They are downloaded once and cached in IndexedDB. |
 | Flashcards | A simplified SM-2 spaced-repetition schedule with three answers: *Don't know*, *Know*, *Easy*. |
-| Storage | Books, cards, settings and reading progress are kept in the browser (IndexedDB and localStorage). Nothing is uploaded anywhere. |
+| Storage | Books, cards, settings and reading progress are kept in the browser (IndexedDB and localStorage). Nothing is uploaded anywhere. A backup exports everything as one JSON file and restores it with a merge (newer card wins). |
 | AI (optional) | Used only when you press a button. Words never need it. Outside Claude it calls the Gemini API with the user's own free key, which stays in the browser. Inside Claude it uses Claude. |
 
 ```
@@ -56,7 +57,7 @@ Then open `http://localhost:8000`. The page needs a server rather than opening `
 
 ## Known limitations
 
-- Cards and progress are stored per device and browser. There is no sync between devices yet.
+- Cards and progress are stored per device and browser. There is no automatic sync between devices; a backup file can be used to move them.
 - The dictionaries do not cover every word. Rare words and names fall back to the optional AI.
 - Browsers (especially Safari on iOS) may clear site data after long inactivity, so books might need to be uploaded again.
 - Voice quality depends on the German voices installed on the device.

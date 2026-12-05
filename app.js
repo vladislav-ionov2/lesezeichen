@@ -35,6 +35,7 @@ const T = {
     all: 'Все', weak: 'Плохо', medium: 'Средне', strong: 'Хорошо', lvlTitle: 'Примерный уровень книги (оценка ИИ, с запасом)',
     modeL: 'Чтение', modePages: 'Страницы', modeScroll: 'Прокрутка', pageOf: 'стр. %s из %s', wordLvl: 'Сложность слова (по частоте в немецком языке)',
     alignL: 'Выравнивание', alignJ: 'По ширине', alignL2: 'По левому краю',
+    bkTitle: 'Резервная копия', bkText: 'Сохраняет карточки, прогресс чтения, настройки и (по желанию) книги в один файл на устройство. Если браузер всё сотрёт, восстановите из этого файла.', bkWithBooks: 'Вместе с книгами', bkMake: 'Сохранить копию', bkLoad: 'Восстановить из файла', bkReady: 'Файл готов: %s МБ', bkSaveFile: 'Сохранить файл', bkPreparing: 'Готовлю копию…', bkLast: 'Последняя копия: %s', bkNever: 'Копий ещё не было.', bkSaved: 'Копия сохранена', bkBad: 'Это не файл копии Lesezeichen.', bkAsk: 'Восстановить из копии от %s? Карточек: %s, книг: %s. Существующие данные объединятся с копией.', bkRestore: 'Восстановить', bkDone: 'Восстановлено: %s карточек, %s книг', bkNag: 'Вы давно не сохраняли резервную копию.', bkGo: 'Сохранить', bkFail: 'Не получилось сохранить файл.',
     lib: 'Библиотека', cards: 'Карточки', settings: 'Настройки', libTitle: 'Мои книги',
     libSub: 'Немецкие книги с переводом в одно касание', add: 'Добавить книгу',
     emptyT: 'Полка пока пустая', emptyD: 'Загрузите книгу на немецком в формате EPUB или TXT. Нажмите на любое слово, и появится перевод.',
@@ -80,6 +81,7 @@ const T = {
     all: 'All', weak: 'Weak', medium: 'Medium', strong: 'Known', lvlTitle: 'Estimated book level (AI estimate, on the strict side)',
     modeL: 'Reading', modePages: 'Pages', modeScroll: 'Scroll', pageOf: 'p. %s of %s', wordLvl: 'Word difficulty (by how common it is in German)',
     alignL: 'Alignment', alignJ: 'Justified', alignL2: 'Left',
+    bkTitle: 'Backup', bkText: 'Saves your cards, reading progress, settings and (optionally) books into one file on your device. If the browser wipes everything, restore from that file.', bkWithBooks: 'Include books', bkMake: 'Save a backup', bkLoad: 'Restore from file', bkReady: 'File ready: %s MB', bkSaveFile: 'Save file', bkPreparing: 'Preparing the backup…', bkLast: 'Last backup: %s', bkNever: 'No backup yet.', bkSaved: 'Backup saved', bkBad: 'This is not a Lesezeichen backup file.', bkAsk: 'Restore the backup from %s? Cards: %s, books: %s. Your current data will be merged with it.', bkRestore: 'Restore', bkDone: 'Restored: %s cards, %s books', bkNag: 'You have not saved a backup for a while.', bkGo: 'Back up', bkFail: 'Could not save the file.',
     lib: 'Library', cards: 'Cards', settings: 'Settings', libTitle: 'My books',
     libSub: 'German books with one-tap translation', add: 'Add a book',
     emptyT: 'Your shelf is empty', emptyD: 'Upload a German book as EPUB or TXT. Tap any word to see its translation.',
@@ -125,6 +127,7 @@ const T = {
     all: 'Усі', weak: 'Погано', medium: 'Середньо', strong: 'Добре', lvlTitle: 'Орієнтовний рівень книжки (оцінка ШІ, із запасом)',
     modeL: 'Читання', modePages: 'Сторінки', modeScroll: 'Прокручування', pageOf: 'с. %s з %s', wordLvl: 'Складність слова (за частотою в німецькій мові)',
     alignL: 'Вирівнювання', alignJ: 'По ширині', alignL2: 'По лівому краю',
+    bkTitle: 'Резервна копія', bkText: 'Зберігає картки, прогрес читання, налаштування і (за бажанням) книжки в один файл на пристрій. Якщо браузер усе зітре, відновіть із цього файлу.', bkWithBooks: 'Разом із книжками', bkMake: 'Зберегти копію', bkLoad: 'Відновити з файлу', bkReady: 'Файл готовий: %s МБ', bkSaveFile: 'Зберегти файл', bkPreparing: 'Готую копію…', bkLast: 'Остання копія: %s', bkNever: 'Копій ще не було.', bkSaved: 'Копію збережено', bkBad: 'Це не файл копії Lesezeichen.', bkAsk: 'Відновити з копії від %s? Карток: %s, книжок: %s. Наявні дані об’єднаються з копією.', bkRestore: 'Відновити', bkDone: 'Відновлено: %s карток, %s книжок', bkNag: 'Ви давно не зберігали резервну копію.', bkGo: 'Зберегти', bkFail: 'Не вдалося зберегти файл.',
     lib: 'Бібліотека', cards: 'Картки', settings: 'Налаштування', libTitle: 'Мої книжки',
     libSub: 'Німецькі книжки з перекладом в один дотик', add: 'Додати книжку',
     emptyT: 'Полиця поки порожня', emptyD: 'Завантажте книжку німецькою у форматі EPUB або TXT. Торкніться будь-якого слова, і з’явиться переклад.',
@@ -167,7 +170,7 @@ const T = {
     pos: { n: 'ім.', v: 'дієслово', adj: 'прикм.', adv: 'присл.', prep: 'прийм.', pron: 'займ.', conj: 'спол.', num: 'числ.', int: 'вигук', art: 'артикль', ptcl: 'частка' }
   }
 };
-let S = { lang: 'en', size: 20, font: 'serif', lh: 1.7, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, rf: 'literata', just: true };
+let S = { lang: 'en', size: 15, font: 'serif', lh: 1.35, skin: 'sepia', hl: true, voice: '', aiP: 'auto', gModel: 'gemini-3.5-flash-lite', pages: true, rf: 'literata', just: true, dense: 0 };
 const t = (k, ...a) => { let s = (T[S.lang] || T.ru)[k] ?? T.ru[k] ?? k; a.forEach(x => { s = s.replace('%s', x); }); return s; };
 const LNAME = () => ({ en: 'English', ru: 'Russian', uk: 'Ukrainian' })[S.lang] || 'English';
 
@@ -347,7 +350,8 @@ const posName = p => (T[S.lang].pos || {})[p] || p || '';
 
 /* ============ AI (Claude inside the page, only on request) ============ */
 let AI;
-let CLAUDE_AI;
+let CLAUDE_AI, DL = null;
+if (window.claude?.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 async function claudeAI() { if (CLAUDE_AI === undefined) CLAUDE_AI = window.claude?.use ? await claude.use('sample') : null; return CLAUDE_AI; }
 const gKey = () => (lsGet('lz-gkey') || '').trim();
 async function gemini(prompt) {
@@ -521,7 +525,7 @@ function applySettings() {
 }
 let setT;
 function saveSettings() { applySettings(); clearTimeout(setT); setT = setTimeout(() => { lsSet('lz-set', JSON.stringify(S)); Store.put('kv', 'settings', { v: 2, ...S }).catch(saveFail); }, 800); }
-function setFont(d) { S.size = Math.max(14, Math.min(32, S.size + d)); saveSettings(); relayout(); }
+function setFont(d) { S.size = Math.max(12, Math.min(32, S.size + d)); saveSettings(); relayout(); }
 function relayout() { if (P.on && R.book && !$('#reader').hidden) requestAnimationFrame(() => { const p = R.p; layoutPages(); goPage(pageOfPara(p), false); }); }
 $$('#segLang button').forEach(b => b.onclick = () => { S.lang = b.dataset.v; saveSettings(); loadDict(); renderLib(); renderCards(); });
 $('#fontBox').replaceWith(Object.assign(fontPicker(), { id: 'fontBox' }));
@@ -545,7 +549,8 @@ function show(v) {
   if (dir && !reduced()) play($('#v-' + v), 'enter');
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'cards') renderCards();
-  if (v === 'set') { renderUsage(); renderVoices(); }
+  if (v === 'set') { renderUsage(); renderVoices(); renderBackup(); }
+  if (v === 'cards') renderBackup();
   scrollTo(0, 0);
 }
 $$('#nav button').forEach(b => b.onclick = () => { b.blur(); show(b.dataset.v); });
@@ -776,8 +781,8 @@ function setMode() {
   if (R.book && !$('#reader').hidden) loadChunk(R.c, R.p);
 }
 function layoutPages() {
-  const W = clip.clientWidth, H = scroller.clientHeight - 40;
-  const G = Math.round(Math.max(18, Math.min(44, W * .06)));
+  const W = clip.clientWidth, H = scroller.clientHeight - 34;
+  const G = Math.round(Math.max(14, Math.min(36, W * .04)));
   page.style.setProperty('--pw', (W - 2 * G) + 'px'); page.style.setProperty('--gap', (2 * G) + 'px');
   page.style.setProperty('--ph', H + 'px'); page.style.setProperty('--g', G + 'px');
   P.w = W;
@@ -1093,7 +1098,7 @@ function cardSheet(info = {}) {
     saveB.disabled = true;
     const dup = old || cards.find(c => c.word.toLowerCase() === word.toLowerCase());
     const card = dup ? { ...dup } : { id: uid(), created: Date.now(), due: Date.now(), ivl: 0, ease: 2.5, reps: 0, seen: [] };
-    Object.assign(card, { word, tr, pos, gram, ex: choice?.de || '', exTr: choice?.tr || '', src: card.src || info.src || '' });
+    Object.assign(card, { word, tr, pos, gram, ex: choice?.de || '', exTr: choice?.tr || '', src: card.src || info.src || '', upd: Date.now() });
     const sf = (info.surface || '').toLowerCase();
     card.seen = card.seen || [];
     if (sf && !card.seen.includes(sf)) card.seen.push(sf);
@@ -1200,6 +1205,7 @@ async function grade(g) {
     if (g === 3) c.ease += .15;
     c.reps++; c.due = now + c.ivl * DAY - 36e5; RV.done++;
   }
+  c.upd = now;
   const cur = $('#revBody .card3d');
   if (cur && !reduced()) { $$('#revBody .grades button').forEach(b => b.disabled = true); cur.classList.add(g === 0 ? 'outR' : 'outL'); setTimeout(showCard, 200); }
   else showCard();
@@ -1211,18 +1217,117 @@ document.addEventListener('keydown', e => {
   else if (RV.flipped && { '1': 0, '2': 2, '3': 3 }[e.key] !== undefined) grade({ '1': 0, '2': 2, '3': 3 }[e.key]);
 });
 
+/* ============ backup: one JSON file on the device ============ */
+const BK = { file: null };
+const fmtDate = ms => new Date(ms).toLocaleDateString(S.lang === 'en' ? 'en-GB' : S.lang, { day: 'numeric', month: 'long', year: 'numeric' });
+function renderBackup() {
+  const last = +(lsGet('lz-lastbk') || 0);
+  $('#bkLast').textContent = last ? t('bkLast', fmtDate(last)) : t('bkNever');
+  $('#bkNag').hidden = !(cards.length >= 5 && Date.now() - last > 7 * DAY);
+}
+async function buildBackup() {
+  const withBooks = $('#bkBooks').checked;
+  const data = { app: 'lesezeichen', v: 1, at: Date.now(), settings: { ...S }, cards: clone(cards),
+    prog: books.map(b => ({ key: bookKey(b), pos: b.pos, pct: b.pct, at: b.at || 0 })), books: [] };
+  if (withBooks) for (const b of books) {
+    const chunks = [];
+    for (let i = 0; i < b.n; i++) { const d = await IDB.get('chunks', b.id + '_' + i).catch(() => null); chunks.push(d?.t || ''); }
+    data.books.push({ meta: clone(b), chunks });
+  }
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const name = `lesezeichen-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  return new File([JSON.stringify(data)], name, { type: 'application/json' });
+}
+function backupSaved() { lsSet('lz-lastbk', String(Date.now())); BK.file = null; $('#bkMake').textContent = t('bkMake'); renderBackup(); toast(t('bkSaved')); }
+$('#bkMake').addEventListener('click', async () => {
+  const btn = $('#bkMake');
+  if (!BK.file) {                       // step 1: build the file (reading books takes a moment)
+    btn.disabled = true; btn.textContent = t('bkPreparing');
+    try { BK.file = await buildBackup(); } catch (e) { console.warn(e); btn.disabled = false; btn.textContent = t('bkMake'); toast(t('bkFail')); return; }
+    btn.disabled = false; btn.textContent = t('bkSaveFile') + ' · ' + (BK.file.size / 1048576).toFixed(1) + ' MB';
+    toast(t('bkReady', (BK.file.size / 1048576).toFixed(1)));
+    return;
+  }
+  const f = BK.file;                    // step 2: hand it over, straight from this tap
+  const dl = DL;
+  if (dl) {
+    try { await dl.save({ filename: f.name, data: f }); backupSaved(); }
+    catch (e) { if (e?.code !== 'declined') toast(t('bkFail')); }
+    return;
+  }
+  try {
+    if (isIOS && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); backupSaved(); return; }
+  } catch (e) { if (e?.name === 'AbortError') return; }
+  const url = URL.createObjectURL(f), a = h('a', { href: url, download: f.name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  backupSaved();
+});
+$('#bkBooks').addEventListener('change', () => { BK.file = null; $('#bkMake').textContent = t('bkMake'); });
+$('#bkGo').addEventListener('click', () => { show('set'); setTimeout(() => $('#backup').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); });
+$('#bkFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch { toast(t('bkBad')); return; }
+  if (data?.app !== 'lesezeichen' || !Array.isArray(data.cards)) { toast(t('bkBad')); return; }
+  const nb = Array.isArray(data.books) ? data.books.length : 0;
+  confirmSheet(t('bkAsk', fmtDate(+data.at || Date.now()), data.cards.length, nb), t('bkRestore'), () => restoreBackup(data));
+});
+const isStr = x => typeof x === 'string';
+async function restoreBackup(data) {
+  let nc = 0, nbk = 0;
+  /* settings: only known keys with the right type */
+  if (data.settings && typeof data.settings === 'object')
+    for (const k of Object.keys(S)) if (data.settings[k] != null && typeof data.settings[k] === typeof S[k]) S[k] = data.settings[k];
+  saveSettings();
+  /* cards: merge by id, newer wins */
+  for (const c of data.cards) {
+    if (!c || !isStr(c.id) || !isStr(c.word) || !isStr(c.tr)) continue;
+    const card = { id: c.id.slice(0, 40), word: c.word.slice(0, 120), tr: c.tr.slice(0, 300), pos: isStr(c.pos) ? c.pos : '', gram: isStr(c.gram) ? c.gram : '',
+      ex: isStr(c.ex) ? c.ex.slice(0, 600) : '', exTr: isStr(c.exTr) ? c.exTr.slice(0, 600) : '', src: isStr(c.src) ? c.src.slice(0, 200) : '',
+      seen: Array.isArray(c.seen) ? c.seen.filter(isStr).slice(0, 20) : [], created: +c.created || Date.now(), due: +c.due || Date.now(),
+      ivl: +c.ivl || 0, ease: +c.ease || 2.5, reps: +c.reps || 0, upd: +c.upd || 0 };
+    const ex = cards.find(x => x.id === card.id);
+    if (ex && (ex.upd || 0) > card.upd) continue;
+    try { await Store.put('cards', card.id, card); } catch (e) { saveFail(e); break; }
+    cards = cards.filter(x => x.id !== card.id).concat(card); nc++;
+  }
+  /* books: add the ones this device does not have */
+  for (const bk of Array.isArray(data.books) ? data.books : []) {
+    const m = bk?.meta; if (!m || !isStr(m.id) || !isStr(m.title) || !Array.isArray(bk.chunks)) continue;
+    if (books.some(b => b.id === m.id || bookKey(b) === bookKey(m))) continue;
+    const meta = { id: m.id.slice(0, 40), title: m.title.slice(0, 200), author: isStr(m.author) ? m.author.slice(0, 120) : '', n: bk.chunks.length,
+      toc: Array.isArray(m.toc) ? m.toc.filter(e => e && isStr(e.t)).map(e => ({ t: e.t.slice(0, 200), c: +e.c || 0, p: +e.p || 0 })).slice(0, 600) : [],
+      words: +m.words || 0, pos: { c: +m.pos?.c || 0, p: +m.pos?.p || 0 }, pct: +m.pct || 0, at: +m.at || 0, added: +m.added || Date.now(), opened: +m.opened || 0,
+      cefr: CEFR.includes(m.cefr) ? m.cefr : undefined };
+    try {
+      for (let i = 0; i < bk.chunks.length; i++) await IDB.put('chunks', meta.id + '_' + i, { t: isStr(bk.chunks[i]) ? bk.chunks[i] : '' });
+      await IDB.put('books', meta.id, meta);
+    } catch (e) { saveFail(e); break; }
+    books.push(meta); nbk++;
+  }
+  /* reading progress for books already here */
+  for (const pr of Array.isArray(data.prog) ? data.prog : []) {
+    const b = books.find(x => bookKey(x) === pr?.key);
+    if (b && (+pr.at || 0) > (b.at || 0) && pr.pos) { b.pos = { c: +pr.pos.c || 0, p: +pr.pos.p || 0 }; b.pct = +pr.pct || 0; b.at = +pr.at; IDB.put('books', b.id, clone(b)).catch(() => {}); }
+  }
+  indexKnown(); renderLib(); renderCards(); renderBadge(); renderBackup();
+  toast(t('bkDone', nc, nbk));
+}
+
 /* ============ start ============ */
 (async () => {
   try { const s = JSON.parse(lsGet('lz-set') || 'null'); if (s) S = { ...S, ...s }; } catch {}
   if (S.font === 'sans' && !lsGet('lz-set')?.includes('"rf"')) S.rf = 'onest';
+  if (!S.dense) { if (S.size >= 16) S.size = 15; if (S.lh >= 1.4) S.lh = 1.35; S.dense = 1; }
   applySettings();
   await Store.init();
   try { const s = await Store.get('kv', 'settings'); if (s) for (const k of Object.keys(S)) if (s[k] != null) S[k] = s[k]; } catch {}
+  if (!S.dense) { if (S.size >= 16) S.size = 15; if (S.lh >= 1.4) S.lh = 1.35; S.dense = 1; saveSettings(); }
   applySettings(); setMode();
   loadDict();
   try { books = (await IDB.all('books')) || []; } catch { books = []; }
   try { cards = (await Store.all('cards')) || []; } catch { cards = []; }
-  indexKnown(); renderLib(); renderBadge();
+  indexKnown(); renderLib(); renderBadge(); renderBackup();
   Store.migrate();
   setTimeout(rateBooks, 1500);
   if (!books.length && !lsGet('lz-sample')) {
