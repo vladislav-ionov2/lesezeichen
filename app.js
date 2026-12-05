@@ -496,9 +496,11 @@ const VIEWS = ['lib', 'cards', 'set'];
 let curView = 'lib';
 function show(v) {
   const dir = Math.sign(VIEWS.indexOf(v) - VIEWS.indexOf(curView)); curView = v;
-  for (const k of VIEWS) $('#v-' + k).hidden = k !== v;
-  const el = $('#v-' + v); el.style.setProperty('--dx', (dir * 28) + 'px');
-  if (dir && !reduced()) play(el, 'in');
+  const swap = () => { for (const k of VIEWS) $('#v-' + k).hidden = k !== v; scrollTo(0, 0); };
+  if (dir && !reduced() && document.startViewTransition) {
+    document.documentElement.dataset.dir = dir > 0 ? 'fwd' : 'back';
+    document.startViewTransition(swap);
+  } else { swap(); if (dir && !reduced()) play($('#v-' + v), 'in'); }
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'cards') renderCards();
   if (v === 'set') { renderUsage(); renderVoices(); }
@@ -993,7 +995,7 @@ function showCard() {
     h('button', { class: 'btn g' + g, text: t(k), onclick: () => grade(g) })));
   const flip = () => {
     if (RV.flipped) return;
-    RV.flipped = true; flipper.classList.add('flipped'); showB.parentNode.hidden = true; reveal(grades, 'in');
+    RV.flipped = true; flipper.classList.add('flipped'); if (!reduced()) play(card, 'lift'); showB.parentNode.hidden = true; reveal(grades, 'in');
   };
   showB.onclick = flip; card.onclick = e => { if (!e.target.closest('button')) flip(); };
   box.replaceChildren(card, h('div', { class: 'grades' }, showB), grades);

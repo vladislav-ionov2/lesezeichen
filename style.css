@@ -169,8 +169,19 @@ textarea.in{min-height:72px;padding:10px 14px;resize:vertical;font:16px/1.4 var(
 .ipa{color:var(--mute);font:15px var(--ui);margin-left:2px}
 
 /* ---- motion ---- */
-.view.in{animation:viewIn .3s cubic-bezier(.2,.7,.2,1)}
-@keyframes viewIn{from{opacity:0;transform:translateX(var(--dx,0))}}
+.view.in{animation:viewIn .24s ease-out}
+@keyframes viewIn{from{opacity:0}}
+/* tab switches: the browser cross-fades the two screens and slides them a little; the tab bar stays put */
+#nav{view-transition-name:tabbar}
+::view-transition-old(root){animation:vtOut .2s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vtIn .32s cubic-bezier(.2,.8,.2,1) both}
+html[data-dir=back]::view-transition-old(root){animation-name:vtOutB}
+html[data-dir=back]::view-transition-new(root){animation-name:vtInB}
+@keyframes vtOut{to{opacity:0;transform:translateX(-18px)}}
+@keyframes vtIn{from{opacity:0;transform:translateX(18px)}}
+@keyframes vtOutB{to{opacity:0;transform:translateX(18px)}}
+@keyframes vtInB{from{opacity:0;transform:translateX(-18px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 #reader.in,#review.in{animation:pageIn .32s cubic-bezier(.2,.7,.2,1)}
 #reader.out,#review.out{animation:pageOut .22s ease-in forwards}
 @keyframes pageIn{from{opacity:0;transform:translateY(28px)}}
@@ -190,7 +201,9 @@ textarea.in{min-height:72px;padding:10px 14px;resize:vertical;font:16px/1.4 var(
 @keyframes cardIn{from{opacity:0;transform:translateX(48px) scale(.97)}}
 @keyframes cardOutL{to{opacity:0;transform:translateX(-56px) rotate(-3deg)}}
 @keyframes cardOutR{to{opacity:0;transform:translateX(56px) rotate(3deg)}}
-.flip{display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.flip{display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .65s cubic-bezier(.45,.05,.25,1)}
+.card3d.lift{animation:lift .65s cubic-bezier(.45,.05,.25,1)}
+@keyframes lift{50%{transform:translateY(-10px) scale(1.04)}}
 .flip.flipped{transform:rotateY(180deg)}
 .flip>.face{grid-area:1/1;max-width:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
 .flip>.face.back{transform:rotateY(180deg);cursor:default}
