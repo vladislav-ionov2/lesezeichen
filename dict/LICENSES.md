@@ -2,32 +2,37 @@
 
 The files in this folder are converted, compact versions of the following open data. Only the format was changed and some entries were left out.
 
-## de-ru.json
+## en-de.json, en-ru.json, en-uk.json
 
-"Deutsch-Русский FreeDict+WikDict dictionary (de-ru)", version 2026.11.26.
-Publisher: Karl Bartel. Automatically created by WikDict (http://www.wikdict.com/) from Wiktionary data via DBnary.
-Part of the FreeDict project, https://freedict.org/.
-License: Creative Commons Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/legalcode
-This converted file is shared under the same license (CC BY-SA 4.0).
+Mainly from the English–German, English–Russian and English–Ukrainian packs of the Langle browser extension, version 2026.1206 (https://www.npmjs.com/package/@langle/en-de, @langle/en-ru, @langle/en-uk; https://github.com/stkhat/langle), CC BY-SA 4.0. The packs are built from the translation tables of the English Wiktionary (extracted by wiktextract, published by kaikki.org), the German Wiktionary's English entries (for German), Wikidata labels (CC0) and some AI-written meanings; see their READMEs for details. Senses were trimmed to at most four per part of speech, slang senses were left out where a word has others, dialect spellings were left out where a standard word stands next to them, and the format was changed.
 
-## de-en.json
+Kept from earlier versions of these files: pronunciations, irregular forms, phrases the packs lack, and the main meaning of a noun where a pack lacks it (dog → der Hund). Those earlier versions came from the English Wiktionary lists of Matthias Buchmeier (version 2015-01-02), as published by the Open DSL Dictionary Project (https://github.com/open-dsl-dict/wiktionary-dict), CC BY-SA 3.0 or GFDL; and, for Ukrainian, from the "Ukrainian-English Wiktionary dictionary" by Vuizur (https://github.com/Vuizur/Wiktionary-Dictionaries, Wiktionary data, CC BY-SA) and the German–Ukrainian dictionary by Volodymyr Vlad (Linguisto, https://sourceforge.net/projects/linguisto-de-uk/, Creative Commons Attribution).
 
-"German - English Ding/FreeDict dictionary (de-en)", version 1.9-fd1.
-Copyright (C) Frank Richter 1995–2020, Einhard Leichtfuß 2020–2022, Sebastian Humenda 2021.
-Generated from the Ding dictionary (https://dict.tu-chemnitz.de/, GPLv2+) with ding2tei-haskell (AGPLv3+).
-Part of the FreeDict project, https://freedict.org/.
-This dictionary is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 (https://www.gnu.org/licenses/gpl-3.0.html), and the GNU Affero General Public License, version 3, where each applies to different parts of the work. It is distributed WITHOUT ANY WARRANTY.
-The original source is available from https://ftp.tu-chemnitz.de/pub/Local/urz/ding/ and https://freedict.org/downloads/.
+German articles (der, die, das) come from german-nouns by Gregor Weichbrodt (https://github.com/gambolputty/german-nouns), a list compiled from the German Wiktionary, CC BY-SA 4.0.
 
-## de-uk.json
+About 500 meanings per language were written by hand for this app: old and literary senses common in classic books (queer = "strange", fancy = "imagine", ye, ere, thou…) and words of the bundled books that the open data lacks (harpooneer, coracle, entreat…).
 
-"Німецько-український словник (укладач Володимир Влад)", Linguisto, static version of 2015-12-31 (https://linguisto.eu/, https://sourceforge.net/projects/linguisto-de-uk/).
-License: Creative Commons Attribution. Converted from the Slob file; pronunciation and plural forms were added from the other dictionaries in this folder where missing.
+Shared under CC BY-SA 4.0.
 
-## forms-ru.json, forms-en.json, forms-uk.json
+## en-fa.json, en-ka.json
 
-Word-form → dictionary-form tables derived from the German lemma data of simplemma 2.0.0 (https://github.com/adbar/simplemma, MIT License). simplemma credits its German data to Wiktionary/Kaikki and other open sources. See its `licenses` folder for details.
+Persian (en-fa.json) and Georgian (en-ka.json) are languages of translation only; they are smaller than the three dictionaries above, and the online and AI translation fill in what they lack.
+
+- Persian: the English–Persian list of Matthias Buchmeier (English Wiktionary, version 2015-01-02), as published by the Open DSL Dictionary Project (https://github.com/open-dsl-dict/wiktionary-dict), CC BY-SA 3.0 or GFDL; and the "Persian-English Wiktionary dictionary" by Vuizur (https://github.com/Vuizur/Wiktionary-Dictionaries, Wiktionary data, CC BY-SA), read in reverse (Persian → English turned into English → Persian). Where several Persian words fit, the commoner comes first, by the Persian list of FrequencyWords by Hermit Dave (https://github.com/hermitdave/FrequencyWords, built from OpenSubtitles, CC BY-SA 4.0). Spelling follows the modern standard of Iran: Persian ی and ک, the zero-width non-joiner where it belongs, no vowel marks; colloquial, dialect and archaic senses were left out.
+- Georgian: the "Georgian-English Wiktionary dictionary" by Vuizur (same project and license), read in reverse; dialect, archaic and slang senses were left out.
+- About 4,000 meanings in each language were written or corrected by hand for this app: the commonest words of English, and words of the bundled books that the open data lacks.
+- Pronunciations, parts of speech and irregular forms come from the English side of the dictionaries above.
+
+Shared under CC BY-SA 4.0.
+
+## forms.json
+
+Word form → dictionary form table made with lemminflect (https://github.com/bjascob/LemmInflect, MIT License) and the English data of simplemma (https://github.com/adbar/simplemma, MIT License). Irregular verb forms, plurals and comparisons in the dictionaries come from lemminflect.
 
 ## levels.json
 
-Word difficulty levels (A1–C1; words not listed count as C2), estimated from word frequencies in the German data of wordfreq 3.1.1 (https://github.com/rspeer/wordfreq) by Robyn Speer. wordfreq's data is licensed under Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); this derived file is shared under the same license.
+Word difficulty levels (A1–C1; words not listed count as C2), estimated from word frequencies in the English data of wordfreq (https://github.com/rspeer/wordfreq) by Robyn Speer, CC BY-SA 4.0. Shared under the same license.
+
+## Books
+
+All books are in the public domain. *The Adventures of Buster Bear* and *Alice's Adventures in Wonderland* come from the NLTK Gutenberg corpus; the other catalog books from the GITenberg mirrors of Project Gutenberg on GitHub. Only the format was changed (chapters and paragraphs as JSON); Project Gutenberg's header and licence text were removed, as the Project Gutenberg licence allows for public-domain texts that no longer carry its trademark.

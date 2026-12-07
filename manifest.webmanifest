@@ -1,7 +1,7 @@
 {
-  "name": "Lesezeichen",
-  "short_name": "Lesezeichen",
-  "description": "A small reader for German books with offline word lookup and flashcards.",
+  "name": "Dogear",
+  "short_name": "Dogear",
+  "description": "A small reader for English books with offline word lookup and flashcards.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dogear tests</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:24px;max-width:860px}
+  h1{font-size:22px}.ok{color:#1d7a46}.bad{color:#c62f2f}
+  li{margin:2px 0}code{background:#f2f2f2;padding:0 4px;border-radius:4px}
+  #sum{font-weight:700;font-size:18px}
+</style>
+</head>
+<body>
+<h1>Dogear · automatic tests</h1>
+<p>Start a local server in the project folder (<code>python3 -m http.server</code>) and open <code>/tests/</code>. The tests load the real modules and the real dictionaries.</p>
+<p id="sum">Running…</p>
+<ul id="out"></ul>
+<script type="module" src="tests.js"></script>
+</body>
+</html>

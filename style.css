@@ -102,15 +102,15 @@ h1{margin:2px 0 0;font:700 clamp(32px,7vw,44px)/1.05 var(--ui);letter-spacing:-.
 .ico:hover{background:var(--soft)}.aa{font:600 17px var(--read)}
 .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px}.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
 #scroller{position:relative;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-#page{max-width:680px;margin:0 auto;padding:28px max(5vw,18px) 60vh;font:var(--fs)/var(--lh) var(--read);hyphens:auto;overflow-wrap:break-word}
+#page{max-width:680px;margin:0 auto;padding:28px min(var(--mx,22px),max(8px,calc((100vw - 240px) / 2))) 60vh;font:var(--fs)/var(--lh) var(--read);hyphens:auto;overflow-wrap:break-word}
 #page{font-family:var(--rfont,var(--read))}
-#page.just p{text-align:justify;text-indent:1.5em}
+#page.just p{text-align:justify;text-indent:var(--pi,1.5em)}
 #page.just h2{text-align:center}
 .fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;width:100%}
 .fontb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;text-align:left}
 .fontb b{font-size:24px;line-height:1.1}
 .fontb.on{border-color:var(--blue)}
-#page p{margin:0 0 .9em;text-align:start}
+#page p{margin:0 0 var(--ps,.4em);text-align:start;text-indent:var(--pi,1.5em)}
 #page h2{font:600 1.35em/1.2 var(--read);margin:1.6em 0 .8em;text-wrap:balance}
 #page .w{cursor:pointer;border-radius:3px}
 #page .w:hover{background:color-mix(in srgb,var(--hl) 35%,transparent)}
@@ -232,11 +232,11 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 #reader.paged #clip{flex:1;width:100%;max-width:760px;margin:0 auto;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:text;-webkit-user-select:text}
 #reader.paged #page{max-width:none;margin:0;height:var(--ph);padding:12px var(--g) 0;columns:var(--pw) auto;column-gap:var(--gap);column-fill:auto;will-change:transform}
 #reader.paged #page .pnav{display:none}
-#reader.paged #page p{orphans:2;widows:2;margin-bottom:.35em}
-#reader.paged #page.just p{margin-bottom:0}
+#reader.paged #page p{orphans:2;widows:2;margin-bottom:var(--ps,.4em)}
+
 #reader.paged #page h2{font-size:1.25em;margin:.6em 0 .5em}
 #reader.paged #page h2{break-after:avoid}
-#reader.paged #pageBar{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;padding-bottom:var(--sab);color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+#reader.paged #pageBar{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;height:calc(34px + var(--sab));padding-bottom:var(--sab);position:relative;z-index:3;background:var(--bg);color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 #pageBar .ico{width:40px;height:40px}
 
 /* ---- backup ---- */
@@ -248,7 +248,16 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 /* reader mode button shows the mode you would switch to */
 #rMode svg{display:none}
 #rMode[data-mode=auto] .m-auto,#rMode[data-mode=pages] .m-pages,#rMode[data-mode=scroll] .m-scroll{display:block}
-#reader.hybrid #clip{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* in page modes no scroll bar on the side: the page number at the bottom already shows where you are */
+/* no scroll bar beside the text. iPhone ignores the rules below and draws its own thin bar at the right edge of whatever
+   scrolls, so the scrolling box reaches 24 px past the screen edge: the bar is drawn there, out of sight. The text stays in place. */
+#reader{overflow:hidden;--sbx:24px}
+#reader:not(.paged) #scroller{margin-right:calc(-1 * var(--sbx));padding-right:var(--sbx)}
+@media (max-width:760px){#reader.hybrid #clip{width:auto;align-self:stretch;max-width:none;box-sizing:border-box;margin:0 calc(-1 * var(--sbx)) 0 0;padding-right:var(--sbx)}}
+#reader #scroller,#reader.paged #clip{scrollbar-width:none}
+#reader #scroller::-webkit-scrollbar,#reader #clip::-webkit-scrollbar{display:none;width:0;height:0}
+#reader.paged #scroller::-webkit-scrollbar,#reader.paged #clip::-webkit-scrollbar{display:none;width:0;height:0}
+#reader.hybrid #clip{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(#000 calc(100% - 2.4em),transparent calc(100% - .6em));mask-image:linear-gradient(#000 calc(100% - 2.4em),transparent calc(100% - .6em))}
 #reader.hybrid #page{padding-bottom:28px}
 
 /* ---- shelves & card actions ---- */
@@ -259,7 +268,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 
 /* page-turn strips on the left and right margins (page modes only) */
 .zone{display:none}
-#reader.paged .zone{display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:34px;width:28px;z-index:2;border:0;padding:0;background:none;color:var(--mute);cursor:pointer;opacity:.45;transition:opacity .2s,background .2s}
+#reader.paged .zone{display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:calc(34px + var(--sab));width:28px;z-index:2;border:0;padding:0;background:none;color:var(--mute);cursor:pointer;opacity:.45;transition:opacity .2s,background .2s}
 #reader.paged #zoneL{left:max(0px,calc(50% - 380px))}#reader.paged #zoneR{right:max(0px,calc(50% - 380px))}
 .zone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .zone:hover,.zone:active{opacity:1;background:color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -273,3 +282,353 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.opt:focus:not(:foc
 /* poems: one line per paragraph, no indent, no stretching */
 #page.verse p{text-indent:0!important;text-align:left!important;margin:0 0 .15em!important;hyphens:manual}
 #page.verse h2{margin-top:1.2em}
+#segLang button,#segTl button{padding:0 9px}
+
+/* ---- nav with five tabs ---- */
+#nav button{font-size:11px;padding:0;letter-spacing:-.01em}
+#nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- selection bar: translate or save as a quote ---- */
+#selBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--sab));z-index:35;display:flex;gap:8px;white-space:nowrap}
+#selBar .btn{box-shadow:0 8px 24px -8px rgb(0 0 0/.5)}
+#selBar #selBtn{position:static;transform:none;bottom:auto}
+#selBar.enter{animation:selIn .22s cubic-bezier(.2,.8,.2,1)}
+#selBar.out{animation:selOut .15s ease-in forwards}
+@keyframes selIn{from{opacity:0;transform:translate(-50%,14px)}}
+@keyframes selOut{to{opacity:0;transform:translate(-50%,10px)}}
+.qm{font:700 20px/1 Georgia,serif;color:var(--blue)}
+
+/* ---- quotes ---- */
+::highlight(dgq){background-color:color-mix(in srgb,var(--blue) 24%,transparent);text-decoration:underline 2px color-mix(in srgb,var(--blue) 70%,transparent);text-underline-offset:4px}
+#page .w.qt{background:color-mix(in srgb,var(--blue) 24%,transparent)}
+.qlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.quote{padding:18px 18px 8px;border-radius:16px;background:var(--soft);animation:qIn .32s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes qIn{from{opacity:0;transform:translateY(10px)}}
+.quote blockquote{margin:0;padding-left:16px;border-left:3px solid var(--blue)}
+.qtext{margin:0;font:18px/1.55 var(--read);white-space:pre-line}
+.qtext.sm{font-size:16px;margin:8px 0 12px;padding-left:12px;border-left:3px solid var(--blue)}
+.qtr{margin:10px 0 0;color:var(--blue);font-size:16px}
+.qnote{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg);color:var(--mute);font-size:15px}
+.qmeta{margin:12px 0 0;font-size:13px;color:var(--mute)}.qmeta b{font-weight:600;color:var(--ink)}
+.qacts{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;margin-top:4px}
+.qacts .more{margin-left:auto}
+.chip .cl{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fin{display:flex;flex-direction:column;align-items:center;gap:12px}.fin p{margin:0}
+
+/* ---- streak ---- */
+#v-lib{position:relative}
+.topchips{position:absolute;top:12px;right:0;z-index:2;display:flex;align-items:center;gap:8px}
+.streak{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 12px 0 8px;border-radius:19px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:700 16px var(--ui);font-variant-numeric:tabular-nums;transition:transform .2s}
+.streak:active{transform:scale(.94)}
+.streak svg{width:22px;height:22px}
+.streak.cold svg,.bigflame.cold svg{filter:grayscale(1);opacity:.45}
+.streakbox{padding:20px;border-radius:20px;background:var(--soft);margin-bottom:14px}
+.sthead{display:flex;align-items:center;gap:14px}
+.bigflame svg{width:64px;height:64px;display:block}
+.bigflame:not(.cold) svg{animation:flick 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{50%{transform:scale(1.06) rotate(-2deg)}}
+.stnum{display:block;font:800 48px/1 var(--ui);font-variant-numeric:tabular-nums}
+.stlab{color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:18px 0 14px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.wd i{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--bg);transition:background .3s,border-color .3s}
+.wd.on i{background:linear-gradient(#ffc233,#e2452b);border-color:transparent}
+.wd.now span{color:var(--ink);font-weight:700}
+.today{display:flex;align-items:center;gap:10px;margin-bottom:8px}.today .bar{flex:1;height:8px;border-radius:4px}.today .bar i{background:linear-gradient(90deg,#ffc233,#e2452b);transition:width .5s}
+.today span{font-size:14px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:24px}
+.stats .stat{padding:14px;border-radius:14px;background:var(--soft)}.stats .stat b{font-size:28px}
+
+/* ---- achievements ---- */
+.achhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.achhead h2{margin:0;font:700 24px var(--ui)}#achCount{color:var(--mute);font-variant-numeric:tabular-nums}
+.achcat{margin:20px 0 10px;font:600 14px var(--ui);color:var(--mute)}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.ach{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-align:center;transition:transform .2s}
+.ach:active{transform:scale(.96)}
+.ach.on{background:color-mix(in srgb,var(--hl) 14%,var(--bg));border-color:color-mix(in srgb,var(--hl) 55%,var(--line))}
+.apic{position:relative;width:64px;height:64px;display:grid;place-items:center;color:var(--mute)}
+.apic svg{width:64px;height:64px}
+.apic.locked>svg{filter:grayscale(1);opacity:.38}
+.apic.big{width:120px;height:120px;margin:4px auto 8px}.apic.big>svg{width:120px;height:120px}
+.lockb{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.apic.big .lockb{width:38px;height:38px}
+.apic .lockb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;filter:none;opacity:1}
+.apic.big .lockb svg{width:20px;height:20px}
+@media(max-width:400px){.apic .lockb svg{width:13px;height:13px}}
+.aname{font:600 13px/1.25 var(--ui);overflow-wrap:anywhere}
+.ach:not(.on) .aname{color:var(--mute)}
+.adate{font-size:11px;color:var(--mute)}
+.aprog{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}.aprog .bar{width:100%;height:5px}.aprog small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.aprog.wide{max-width:280px;margin:8px auto 0}
+.achsh{text-align:center;padding-bottom:8px}
+.apname{margin:6px 0 4px;font:700 24px/1.2 var(--ui);text-wrap:balance}
+.apdesc{margin:0;color:var(--mute)}
+
+/* ---- unlock popup ---- */
+#achPop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:rgb(10 8 6/.55);backdrop-filter:blur(3px)}
+#achPop.enter{animation:fade .25s}#achPop.out{animation:fade .2s reverse forwards}
+.apcard{position:relative;width:min(340px,100%);padding:26px 22px 20px;border-radius:26px;background:var(--sheet);text-align:center;box-shadow:0 30px 80px -20px rgb(0 0 0/.6)}
+.apcard.pop{animation:popIn .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.7) translateY(30px)}}
+.apcard .btn{width:100%;margin-top:18px}
+.aptitle{margin:0 0 6px;font:700 13px var(--ui);color:var(--blue)}
+.coin{position:relative;width:140px;height:140px;margin:6px auto 10px;transform-style:preserve-3d;animation:coin 1.1s .25s cubic-bezier(.3,1.3,.5,1) both}
+.cface{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--hl) 45%,var(--sheet)),var(--sheet) 70%);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cface svg{width:104px;height:104px}
+.cface.locked{transform:rotateY(180deg);background:var(--soft)}.cface.locked svg{filter:grayscale(1);opacity:.4}
+@keyframes coin{from{transform:rotateY(-180deg) scale(.8)}to{transform:rotateY(0) scale(1)}}
+.apgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 4px}
+.apmini{width:58px;height:58px;animation:popIn .45s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d)}.apmini svg{width:58px;height:58px}
+.confetti{position:absolute;left:50%;top:42%;width:0;height:0;pointer-events:none}
+.confetti i{position:absolute;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:conf 1.4s var(--dl) cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}40%{opacity:1;transform:translate(calc(var(--x) * .6),var(--y)) rotate(calc(var(--r) * .4))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) * -.4)) rotate(var(--r))}}
+@media(max-width:400px){.achgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ach{padding:10px 4px}.apic,.apic svg{width:54px;height:54px}}
+
+/* ---- statistics ---- */
+#statBox{margin-bottom:26px}
+.sttitle{margin:8px 0 12px;font:700 24px var(--ui)}
+.statseg{display:flex;flex-wrap:nowrap;width:100%;margin-bottom:12px}.statseg button{flex:1;padding:0 4px;white-space:nowrap}
+#statBox .stats{margin-bottom:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#statBox .stat b{font-size:24px;white-space:nowrap}
+#statBox .stat{animation:qIn .3s both}
+.chart{padding:16px 14px 10px;border-radius:16px;background:var(--soft)}
+.chtitle{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:140px}
+.bars.dense{gap:2px}
+.bcol{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.bcol i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(var(--blue),color-mix(in srgb,var(--blue) 55%,var(--soft)));transform-origin:bottom;animation:grow .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes grow{from{transform:scaleY(0)}}
+.bcol small{height:14px;font-size:11px;color:var(--mute);white-space:nowrap}
+.bv{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;min-height:13px}
+@media(min-width:560px){#statBox .stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ---- nav icons: a small bounce on the active tab ---- */
+#nav button svg{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+#nav button.on svg{transform:translateY(-2px) scale(1.08)}
+#nav button[data-v=set].on svg{transform:rotate(45deg) scale(1.05)}
+#nav button svg{stroke-width:1.8}
+
+/* ---- hardcore: evil achievements and the lock screen ---- */
+.ach.evil.on{background:color-mix(in srgb,var(--red) 14%,var(--bg));border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+#lockScr{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:28px;background:radial-gradient(circle at 50% 30%,#3a1d1a,#0d0b0a 70%);color:#f3e9e4;text-align:center}
+#lockScr.enter{animation:fade .5s}#lockScr.out{animation:fade .4s reverse forwards}
+.lockin{max-width:420px}
+.lockpic{width:120px;height:120px;margin:0 auto 10px;filter:drop-shadow(0 0 24px rgb(226 69 43/.45));animation:sway 3s ease-in-out infinite}
+.lockpic svg{width:120px;height:120px}
+@keyframes sway{50%{transform:translateY(-4px) rotate(-2deg)}}
+.lockach{margin:0;font:700 13px var(--ui);color:#ff8a72}
+#lockScr h2{margin:10px 0 8px;font:700 clamp(22px,6vw,28px)/1.25 var(--ui);text-wrap:balance}
+.locklost{margin:0 0 22px;color:#b9a8a1}
+.lockleft{margin:0;color:#b9a8a1;font-size:14px}
+.lockclock{display:block;margin-top:4px;font:800 clamp(44px,13vw,64px)/1 var(--ui);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#fff}
+
+/* ---- parallel translation ---- */
+#page p.par{margin-top:.25em;margin-bottom:1.1em;padding-left:.8em;border-left:2px solid color-mix(in srgb,var(--blue) 45%,transparent);color:color-mix(in srgb,var(--ink) 62%,var(--bg));font-size:.86em;line-height:1.5;text-indent:0;animation:fade .4s}
+#page p.par.parh{font-weight:600;border-left:0;padding-left:0;text-align:center}
+#page p.par:empty{display:none}
+#page p.par.wait{display:block;min-height:1.2em;border-left-color:transparent;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 8%,transparent),transparent) 0 0/200% 100%;animation:shimmer 1.4s linear infinite;border-radius:6px}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* ---- page-turn arrows are optional ---- */
+#reader.noarrows .zone{display:none!important}
+
+/* ---- text settings: − value + ---- */
+.row.step{align-items:center;flex-wrap:nowrap;flex-direction:row}.row.step>span{flex:1;min-width:0}
+.stepper{display:flex;align-items:center;gap:8px;flex:none}
+.stepper .btn{min-width:52px;min-height:42px;padding:0;font-size:22px;line-height:1}
+.stepper output{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;font-size:17px}
+.fontsel{max-width:200px;font-size:16px}
+
+/* ---- 2books-style strip under the reader's top bar ---- */
+/* it floats over the text and is hidden until a word is tapped; it slides away when you scroll or turn the page.
+   Because it floats, showing it never moves the text or changes the page count */
+#parBar{position:absolute;left:0;right:0;top:var(--pbTop,56px);z-index:4;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,var(--bg));box-shadow:0 8px 18px -10px rgb(0 0 0/.35);font-family:var(--ui);
+  transform:translateY(-100%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s ease-in,opacity .18s ease-in,visibility 0s linear .22s}
+#parBar.show{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease-out,visibility 0s}
+#reader .rbar{z-index:5}
+#parBar[hidden]{display:none}
+/* the translated sentence wraps onto up to three lines; a longer one scrolls inside, to the marked word. A short one takes only its own lines */
+.pb1{position:relative;box-sizing:content-box;max-height:4.35em;overflow-x:hidden;overflow-y:auto;white-space:normal;overflow-wrap:anywhere;scrollbar-width:none;padding:8px 14px 4px;font-size:16px;line-height:1.45;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 4px),transparent);mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 4px),transparent)}
+.pb1::-webkit-scrollbar{display:none}
+.pb1 mark{background:color-mix(in srgb,var(--hl,#e8b923) 75%,transparent);color:inherit;border-radius:4px;padding:0 3px;animation:markIn .35s ease}
+@keyframes markIn{from{background:transparent}}
+.pbhint{color:var(--mute);font-size:14px;white-space:normal}
+.pb1:has(.pbhint){white-space:normal}
+.pbwait{color:var(--mute);animation:shimmer 1.4s linear infinite}
+/* the word line: the + button, then the word, its pronunciation and meaning on up to two lines, never on top of each other */
+.pb2{display:flex;align-items:flex-start;gap:8px;box-sizing:content-box;max-height:2.8em;padding:2px 14px 8px;font-size:14px;line-height:1.4;color:var(--mute);cursor:pointer}
+.pb2 b{color:var(--ink)}
+.pbtx{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.pbtx .ipa{white-space:nowrap}
+.pbadd{flex:none;align-self:flex-start;width:24px;height:24px;margin:0;border-radius:50%;border:1.5px solid var(--blue);background:none;color:var(--blue);font:700 15px/1 var(--ui);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .2s}
+.pbadd.has{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+.pbadd:active{transform:scale(.88)}
+
+/* ---- wide mode for big screens ---- */
+.widebtn{display:none!important;width:auto!important;gap:6px;padding:0 10px!important;font:500 14px var(--ui)}
+.widebtn svg{width:20px;height:20px}
+.widebtn.on{background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:10px}
+.widerow{display:none!important}
+@media (min-width:900px){.widebtn{display:inline-flex!important;align-items:center}.widerow{display:flex!important}}
+#reader.wide{margin:0;width:auto}   /* the reader shares the class name with wide buttons (.wide), not their size */
+#reader.wide #page{max-width:none}
+#reader.wide.paged #clip{max-width:none}
+#reader.wide.paged #page{max-width:none}
+#reader.wide.paged #zoneL{left:0}#reader.wide.paged #zoneR{right:0}
+
+/* ---- etymology and grammar at the bottom of the word card ---- */
+.aimore{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.aimore .btn{flex:1 1 140px}
+.aimore .btn.on{border-color:var(--blue);color:var(--blue)}
+.morebox:not(:empty){margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--soft);animation:fade .3s}
+.moretext{white-space:pre-line;line-height:1.55}
+/* ---- own font ---- */
+.fontup{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:10px}
+
+/* ---- daily goal rings ---- */
+.goalring{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .2s}
+.goalring:active{transform:scale(.92)}
+.goalring.pulse,.bigring.full svg{animation:ringPulse .9s cubic-bezier(.3,1.4,.5,1)}
+@keyframes ringPulse{40%{transform:scale(1.25)}}
+.goalbox,.lvlbox{padding:16px 18px;border-radius:20px;background:var(--soft);margin-bottom:14px}
+.goalhead{display:flex;align-items:center;gap:16px}
+.goalhead b{display:block;font:700 17px var(--ui);margin-bottom:4px}
+.gline{margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.gline.gl0::before,.gline.gl1::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#2f9e5b}
+.gline.gl1::before{background:#2f6fd6}
+.bigring svg{display:block}
+/* ---- vocabulary level ---- */
+.lvlhead{display:flex;align-items:center;gap:16px}
+.lvlhead>div{flex:1;display:flex;flex-direction:column;gap:6px}
+.lvlhead .bar{height:8px}.lvlhead small{color:var(--mute)}
+.lvlbig{flex:none;min-width:76px;height:76px;border-radius:20px;display:grid;place-items:center;font:800 30px var(--ui);color:#fff;background:linear-gradient(135deg,#2f6fd6,#7b4fd8)}
+/* ---- challenge of the day ---- */
+.chcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;margin-bottom:14px;background:linear-gradient(90deg,color-mix(in srgb,#e2452b 14%,var(--bg)),var(--soft));border:1px solid color-mix(in srgb,#e2452b 35%,var(--line));animation:fade .3s}
+.chcard[hidden]{display:none}
+.chcard.done{background:color-mix(in srgb,#2f9e5b 12%,var(--bg));border-color:color-mix(in srgb,#2f9e5b 40%,var(--line))}
+.chico svg{width:30px;height:30px;display:block}
+.chtext{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.chtext small{color:var(--mute);font-size:12px}.chtext .bar{height:6px}
+.chnum{font:700 15px var(--ui);font-variant-numeric:tabular-nums}
+#v-lib .chcard{margin-top:6px}
+/* ---- word of the day ---- */
+.wotd{margin:4px 0 14px;padding:12px 16px;border-radius:16px;background:var(--soft);animation:fade .4s}
+.wotd[hidden]{display:none}
+.wotd small{color:var(--mute);font-size:12px}
+.wrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wrow b{font:700 20px var(--read)}
+.wtr{cursor:pointer;transition:filter .3s}.wtr.blur{filter:blur(6px)}
+/* ---- add a book, catalog ---- */
+.addit{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);text-align:start;cursor:pointer;margin-bottom:8px;font:inherit;color:inherit}
+.addit:active{transform:scale(.99)}
+.addit b{display:block}.addit small{color:var(--mute)}
+.addico{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft)}
+.addico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.srcrow{display:flex;align-items:center;gap:6px}.srcrow .addit{flex:1;margin-bottom:8px}
+.catlist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.catrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--soft);animation:qIn .3s both}
+.catinfo{flex:1;min-width:0;display:flex;flex-direction:column}
+.catinfo b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}.catinfo small{color:var(--mute);font-size:13px}
+.catrow .btn{flex:none;min-height:38px;padding:0 14px;font-size:14px}
+.keysteps{margin:6px 0 14px;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+/* ---- cards: gap on the front, book sentence on the back ---- */
+.cloze{font:19px/1.55 var(--read);margin:10px 0}
+.cloze .gap{display:inline-block;min-width:3.5em;border-bottom:2px solid var(--blue);color:transparent}
+.trl.sm{font-size:16px;color:var(--mute)}
+.ctx{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);text-align:start}
+.ctxrow{display:flex;align-items:flex-start;gap:6px}.ctxrow p{flex:1;margin:0}
+.vkb{margin-top:10px}
+
+a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+
+/* the safety line at the top of Settings */
+.safeline{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,#2f9e5b 10%,transparent);color:var(--ink);font-size:14.5px;line-height:1.45}
+.safeline svg{flex:none;width:26px;height:26px;fill:none;stroke:#2f9e5b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+
+/* go to page: the page number is a button */
+#pageBar .pageno{border:0;background:none;color:inherit;font:inherit;font-variant-numeric:tabular-nums;padding:8px 12px;min-height:34px;border-radius:10px;cursor:pointer}
+#pageBar .pageno:hover,#pageBar .pageno:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.gochap{min-height:1.4em;margin:0 0 10px;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gorow{display:flex;align-items:center;gap:12px}
+.gorange{flex:1;min-width:0;height:44px;accent-color:var(--blue)}
+.gonumw{display:flex;align-items:center;gap:6px;flex:none}
+.gonum{width:5.5em;text-align:center;font-size:16px}
+.goerr{margin:8px 0 0}
+.goback{position:absolute;left:50%;bottom:calc(46px + var(--sab));transform:translateX(-50%);z-index:6;border:0;border-radius:999px;padding:10px 16px;min-height:40px;background:var(--ink);color:var(--bg);font:500 14px/1 var(--ui,system-ui);box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+
+/* text settings: live sample */
+.typrev{margin:6px 0 4px;padding:12px 0 0}
+.typrev-page{margin-top:6px;border-radius:12px;background:var(--soft);padding:14px min(var(--mx,22px),max(8px,calc((100% - 200px) / 2)));font:var(--fs)/var(--lh) var(--rfont,var(--read));color:var(--ink);hyphens:auto;overflow-wrap:break-word;max-height:260px;overflow:hidden}
+.typrev-page p{margin:0 0 var(--ps,.4em);text-indent:var(--pi,1.5em)}
+.typrev-page.just p{text-align:justify}
+.tyreset{display:block;margin:10px 0 4px}
+
+/* a book's own cover picture; editing the cover */
+.cover.img{background-color:var(--cv);background-size:cover;background-position:center}
+.cover.img .ct,.cover.img .rule,.cover.img .ca{visibility:hidden}
+.coveredit{display:flex;gap:16px;align-items:flex-start;margin:4px 0 10px}
+.cover.small{width:92px;flex:none;cursor:default;padding:10px 8px 8px 12px;font-size:11px}
+.cover.small:hover{transform:none}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--cv,var(--soft));color:var(--ct,var(--ink));font:600 13px var(--ui);cursor:pointer}
+.sw.on{outline:3px solid var(--blue);outline-offset:2px}
+.chunkerr{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 0}
+.cover.img .cefr{background:rgba(0,0,0,.6);color:#fff}
+
+/* .2books: the book's own translation after each page of the original */
+.bitr{margin:.15em 0 1.1em;padding:.35em 0 .35em .9em;border-left:3px solid color-mix(in srgb,var(--blue) 45%,transparent);color:color-mix(in srgb,var(--ink) 72%,var(--bg));font-size:.9em;line-height:1.5;text-indent:0;text-align:start;hyphens:auto;overflow-wrap:break-word}
+#reader .bibtn{width:auto;min-width:40px;padding:0 8px;font:700 12px/1 var(--ui);letter-spacing:.04em;opacity:.55}
+#reader .bibtn.on{opacity:1}
+.cover .bilang{position:absolute;left:14px;bottom:10px;font:700 10px/1 var(--ui);letter-spacing:.06em;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}
+
+/* ---- quiet reading: a tap on the page hides the bars; the space stays, so pages never re-flow ---- */
+#reader .rbar,#reader .rbar>*,#pageBar>*,#bookPct{transition:opacity .28s ease,background-color .28s ease,box-shadow .28s ease}
+#reader.quiet .rbar{background:var(--bg)!important;box-shadow:none!important;border-color:transparent}
+#reader.quiet .rbar>*,#reader.quiet #pageBar>*,#reader.quiet #bookPct{opacity:0!important;pointer-events:none}
+#reader.quiet .zone{opacity:0!important}   /* invisible, but the edges still turn pages */
+
+/* ---- footer: a thin line for the chapter, and the book's share read, small like on an e-reader ---- */
+#chapLine{position:absolute;top:2px;left:50%;width:min(160px,40vw);height:2px;transform:translateX(-50%);border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;display:none}
+#chapLine b{display:block;height:100%;width:0;background:color-mix(in srgb,var(--ink) 38%,transparent);border-radius:2px;transition:width .35s ease}
+#reader.paged #chapLine{display:block}
+.bookpct{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(var(--sab) + 9px);z-index:4;font:500 12px var(--ui);color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:.02em;pointer-events:none;display:none}
+#reader:not([hidden]) .bookpct.on{display:block}
+#reader:not(.paged) .bookpct{padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--bg) 85%,transparent)}
+
+/* ---- chapter openings like a printed book: the first line in small caps, an ornament ---- */
+#page h2{position:relative;padding-bottom:.5em}
+#page h2::after{content:"❦";display:block;margin:.35em auto 0;font-size:.62em;font-weight:400;color:color-mix(in srgb,var(--ink) 40%,transparent);text-align:center;letter-spacing:0}
+#page h2+p:not(.par){text-indent:0}
+#page h2+p:not(.par)::first-line{font-variant-caps:all-small-caps;letter-spacing:.04em}
+
+/* ---- calmer marks for words from your cards: an underline instead of a coloured block ---- */
+#page.hl .w.l1,#page.hl .w.l2,#page.hl .w.l3,
+:root[data-skin=sepia] #page.hl .w.l1,:root[data-skin=sepia] #page.hl .w.l2,:root[data-skin=sepia] #page.hl .w.l3{background:none;box-shadow:none;text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:.22em;text-decoration-skip-ink:auto}
+#page.hl .w.l1{text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,var(--red) 75%,transparent)}
+#page.hl .w.l2{text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,var(--hl) 95%,var(--ink) 5%)}
+#page.hl .w.l3{text-decoration-style:solid;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--green) 40%,transparent)}
+#page .w.on{text-decoration:none}
+
+/* ---- quick translation bubble above the tapped word ---- */
+.peek{position:absolute;z-index:40;left:0;top:0;max-width:min(320px,calc(100vw - 24px));display:flex;align-items:baseline;gap:8px;padding:8px 10px 8px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font:15px/1.35 var(--ui);box-shadow:0 10px 26px -8px rgb(0 0 0/.45);cursor:pointer;transform-origin:var(--px,50%) 100%;animation:peekIn .2s cubic-bezier(.2,.9,.3,1.2)}
+.peek[hidden]{display:none}
+.peek.below{transform-origin:var(--px,50%) 0}
+.peek::after{content:"";position:absolute;left:var(--px,50%);bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.peek.below::after{bottom:auto;top:-6px}
+.peek .pk-w{white-space:nowrap}
+.peek .pk-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+.peek .pk-more{opacity:.6;font-size:18px;line-height:1}
+@keyframes peekIn{from{opacity:0;transform:translateY(4px) scale(.94)}}
+
+/* ---- a page turn casts a soft shadow from the edge, like paper ---- */
+#clip::after{content:"";position:absolute;top:0;bottom:0;width:38px;pointer-events:none;opacity:0;z-index:3}
+#clip.turn-next::after{right:0;background:linear-gradient(to left,rgb(0 0 0/.13),transparent);animation:edgeShade .45s ease-out}
+#clip.turn-prev::after{left:0;background:linear-gradient(to right,rgb(0 0 0/.13),transparent);animation:edgeShade .45s ease-out}
+@keyframes edgeShade{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.peek,#clip.turn-next::after,#clip.turn-prev::after{animation:none}}
+
+/* ---- translations follow the direction of their own script: Persian right to left, the others left to right.
+   Each block decides from its own first letter, so English words mixed into a Persian line keep their place ---- */
+.trl,.alts,.moretext,.qtr,.wtr,.ext,.gram,.pk-t,#pb1,#pb2 .pbtx,.cw>span,.opt small,.in{unicode-bidi:plaintext;text-align:start}
+.par,.bitr{unicode-bidi:plaintext}
